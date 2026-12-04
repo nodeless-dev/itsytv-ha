@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up an Apple TV",
+        "data": {
+          "device_input": "Device name or IP address"
+        }
+      },
+      "pin": {
+        "title": "Pair Apple TV",
+        "description": "Enter the four-digit code displayed by the Apple TV.",
+        "data": {
+          "pin": "PIN"
+        }
+      },
+      "airplay_pin": {
+        "title": "Pair AirPlay for playback information",
+        "description": "Enter the new four-digit AirPlay code displayed by the Apple TV.",
+        "data": {
+          "pin": "AirPlay PIN"
+        }
+      },
+      "reconfigure": {
+        "title": "Restore AirPlay playback information",
+        "description": "Re-pair the AirPlay service for this Apple TV while keeping its existing Home Assistant device and entities."
+      },
+      "reauth_confirm": {
+        "title": "Reconnect the Apple TV remote",
+        "description": "The stored Companion pairing must be replaced. Continue to enter the PIN displayed by this Apple TV."
+      }
+    },
+    "error": {
+      "device_not_found": "Could not locate a single Apple TV at this name or address.",
+      "invalid_pin": "Enter the four digits displayed by the Apple TV."
+    },
+    "abort": {
+      "already_configured": "This Apple TV is already configured.",
+      "cannot_connect": "Could not reach the Apple TV to pair it.",
+      "cannot_pair": "The Apple TV did not complete pairing.",
+      "airplay_not_found": "An AirPlay service could not be matched to the selected Apple TV.",
+      "cannot_pair_airplay": "AirPlay pairing could not finish. Check whether the Apple TV allows AirPlay on your local network.",
+      "reconfigure_successful": "AirPlay pairing was updated for the existing Apple TV.",
+      "reauth_successful": "The existing Apple TV was reauthenticated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "start_off": "Start with the remote disconnected"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "keyboard_focused": {
+        "name": "Keyboard focus"
+      }
+    }
+  }
+}

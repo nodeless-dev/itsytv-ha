@@ -1,0 +1,207 @@
+{
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "SBOM-SPDX-ef343909-ae28-4ffe-bbe5-8118f1996314",
+  "spdxVersion": "SPDX-2.3",
+  "creationInfo": {
+    "created": "",
+    "creators": [
+      "Organization: Apple, Inc."
+    ]
+  },
+  "dataLicense": "Apache-2.0",
+  "documentNamespace": "urn:uuid:e1ab68cb-2799-427e-814d-26dea154f810",
+  "documentDescribes": [
+    "SPDXRef-Package-static-linux-sdk"
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package-static-linux-sdk",
+      "name": "Swift Static SDK for Linux",
+      "versionInfo": "0.1.0",
+      "filesAnalyzed": false,
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "https://swift.org/install/sdk",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-swift",
+      "name": "swift",
+      "versionInfo": "6.4.3-RELEASE",
+      "filesAnalyzed": false,
+      "licenseDeclared": "Apache-2.0",
+      "licenseConcluded": "Apache-2.0",
+      "downloadLocation": "https://swift.org",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-musl",
+      "name": "musl",
+      "versionInfo": "1.2.5",
+      "filesAnalyzed": false,
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "https://musl.org",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-musl-fts",
+      "name": "musl-fts",
+      "versionInfo": "1.2.7",
+      "filesAnalyzed": false,
+      "licenseDeclared": "BSD-3-Clause",
+      "licenseConcluded": "BSD-3-Clause",
+      "downloadLocation": "https://github.com/void-linux/musl-fts",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-libxml2",
+      "name": "libxml2",
+      "versionInfo": "2.14.5",
+      "filesAnalyzed": false,
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "https://github.com/GNOME/libxml2",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-curl",
+      "name": "curl",
+      "versionInfo": "8.15.0",
+      "filesAnalyzed": false,
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "https://curl.se",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-boringssl",
+      "name": "boringssl",
+      "versionInfo": "",
+      "filesAnalyzed": false,
+      "licenseDeclared": "OpenSSL AND ISC AND MIT",
+      "licenseConcluded": "OpenSSL AND ISC AND MIT",
+      "downloadLocation": "https://boringssl.googlesource.com/boringssl/",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-zlib",
+      "name": "zlib",
+      "versionInfo": "1.4",
+      "filesAnalyzed": false,
+      "licenseDeclared": "Zlib",
+      "licenseConcluded": "Zlib",
+      "downloadLocation": "https://zlib.net",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-bzip2",
+      "name": "bzip2",
+      "versionInfo": "",
+      "filesAnalyzed": false,
+      "licenseDeclared": "bzip2-1.0.6",
+      "licenseConcluded": "bzip2-1.0.6",
+      "downloadLocation": "https://sourceware.org/bzip2/",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-xz",
+      "name": "XZ Utils",
+      "versionInfo": "5.8.1",
+      "filesAnalyzed": false,
+      "licenseDeclared": "0BSD",
+      "licenseConcluded": "0BSD",
+      "downloadLocation": "https://tukaani.org/xz",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-libarchive",
+      "name": "libarchive",
+      "versionInfo": "3.8.1",
+      "filesAnalyzed": false,
+      "licenseDeclared": "BSD-2-Clause",
+      "licenseConcluded": "BSD-2-Clause",
+      "downloadLocation": "https://www.libarchive.org",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    },
+    {
+      "SPDXID": "SPDXRef-Package-mimalloc",
+      "name": "mimalloc",
+      "versionInfo": "2.2.4",
+      "filesAnalyzed": false,
+      "licenseDeclared": "MIT",
+      "licenseConcluded": "MIT",
+      "downloadLocation": "https://microsoft.github.io/mimalloc/",
+      "copyrightText": "NOASSERTION",
+      "checksums": []
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-swift"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-musl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-musl-fts"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-libxml2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-curl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-boringssl"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-zlib"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-bzip2"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-xz"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-libarchive"
+    },
+    {
+      "spdxElementId": "SPDXRef-Package-static-linux-sdk",
+      "relationshipType": "GENERATED_FROM",
+      "relatedSpdxElement": "SPDXRef-Package-mimalloc"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "domain": "apple_tv",
+  "name": "Apple TV (ItsyTV)",
+  "categories": [
+    "media_entertainment.tv_streaming"
+  ],
+  "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
+  "dependencies": [
+    "zeroconf"
+  ],
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "0.1.0b1",
+  "documentation": "https://github.com/nodeless-dev/itsytv-ha#readme",
+  "issue_tracker": "https://github.com/nodeless-dev/itsytv-ha/issues",
+  "codeowners": [
+    "@nodeless-dev"
+  ]
+}
