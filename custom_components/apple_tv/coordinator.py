@@ -37,7 +37,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._lock = asyncio.Lock()
         self._connection_started: float | None = None
         self._connected_since: float | None = None
-        self._retry_after = 0.0
+        self._reconnect_at = 0.0
         self._failures = 0
         self._airplay_retry_after = 0.0
         self._closing = False
@@ -59,7 +59,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _refresh(self) -> dict[str, Any]:
         now = self.hass.loop.time()
         if self._connection_started is None:
-            if now < self._retry_after:
+            if now < self._reconnect_at:
                 return _DISCONNECTED
             return await self._connect()
         state = await self.engine.request("status")
@@ -104,11 +104,11 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def _delay_retry(self) -> None:
         self._connection_started = self._connected_since = None
         self._failures = min(self._failures + 1, 5)
-        self._retry_after = self.hass.loop.time() + min(15 * 2 ** (self._failures - 1), 240)
+        self._reconnect_at = self.hass.loop.time() + min(15 * 2 ** (self._failures - 1), 240)
 
     async def async_enable(self) -> None:
         self.enabled = True
-        self._retry_after = 0
+        self._reconnect_at = 0
         await self.async_request_refresh()
 
     async def async_wake(self) -> None:
@@ -135,7 +135,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         async with self._lock:
             self.enabled = False
             self._connection_started = self._connected_since = None
-            self._retry_after = 0
+            self._reconnect_at = 0
             self._failures = 0
             await self.engine.close()
         self.async_set_updated_data(_DISCONNECTED)
@@ -144,12 +144,12 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._closing = True
         await self.async_disable()
 
-    async def async_execute(self, action: str, **fields: Any) -> dict[str, Any]:
+    async def async_execute(self, command: str, /, **fields: Any) -> dict[str, Any]:
         async with self._lock:
             if not self.connected or self._closing:
                 raise HomeAssistantError("Apple TV is not connected")
             try:
-                return await self.engine.request(action, **fields)
+                return await self.engine.request(command, **fields)
             except EngineRejected as err:
                 raise HomeAssistantError(f"Apple TV command rejected ({err})") from err
             except EngineError as err:

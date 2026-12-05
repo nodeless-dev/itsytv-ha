@@ -16,7 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry, entity_registry
 
-from custom_components.apple_tv.migration import AIRPLAY, Service
+from custom_components.apple_tv.migration import AIRPLAY, COMPANION, Service
 
 
 class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
@@ -98,12 +98,47 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(state.attributes["media_title"], "Exemple")
                 self.assertEqual(state.attributes["source"], "Music")
                 self.assertTrue(state.attributes["supported_features"] & MediaPlayerEntityFeature.PAUSE)
-                with patch.object(coordinator.engine, "request", AsyncMock(return_value={})) as command:
+                with (
+                    patch.object(
+                        coordinator.engine, "request", AsyncMock(return_value=coordinator.data)
+                    ) as command,
+                    patch.object(coordinator.engine, "start", AsyncMock()),
+                    patch(
+                        "custom_components.apple_tv.coordinator.async_discover",
+                        AsyncMock(return_value=[]),
+                    ) as discover,
+                ):
                     await hass.services.async_call(
                         "media_player", "media_pause",
                         {"entity_id": expected["media_player"]}, blocking=True,
                     )
                     command.assert_awaited_once_with("media", media="pause")
+                    await coordinator.async_refresh()
+                    await coordinator.async_refresh()
+                    self.assertTrue(coordinator.last_update_success)
+                    discover.assert_awaited_once()
+                    discover.return_value = [
+                        Service(COMPANION, entry.unique_id, ("192.0.2.1",), 49152)
+                    ]
+                    command.reset_mock()
+                    await hass.services.async_call(
+                        "media_player", "turn_on",
+                        {"entity_id": expected["media_player"]}, blocking=True,
+                    )
+                    command.assert_awaited_with("button", button=13, action="click")
+                    command.reset_mock()
+                    await hass.services.async_call(
+                        "media_player", "turn_off",
+                        {"entity_id": expected["media_player"]}, blocking=True,
+                    )
+                    command.assert_awaited_once_with("button", button=12, action="click")
+                    command.reset_mock()
+                    await hass.services.async_call(
+                        "remote", "send_command",
+                        {"entity_id": expected["remote"], "command": "select", "hold_secs": 1},
+                        blocking=True,
+                    )
+                    command.assert_awaited_once_with("button", button=6, action="hold")
 
                 companion_pairing = entry.data["credentials"]["4"]
                 old_entry_id = entry.entry_id

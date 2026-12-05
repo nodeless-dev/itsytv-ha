@@ -1,6 +1,6 @@
 # Apple TV (ItsyTV) pour Home Assistant
 
-Préversion pour Home Assistant 2026.12 ou ultérieur.
+Pour Home Assistant 2026.12 ou ultérieur.
 
 Cette intégration utilise le moteur Swift d’ItsyTV sur Home Assistant 2026.12. Le paquet embarque les exécutables Linux statiques ARM64 et x86-64. Il s’appuie sur la découverte réseau de Home Assistant.
 
@@ -9,12 +9,11 @@ Companion pilote l’Apple TV. AirPlay transporte les informations de lecture et
 ## Installer via le Marketplace
 
 1. Dans **Paramètres → Marketplace → Dépôts personnalisés**, ajouter `https://github.com/nodeless-dev/itsytv-ha` comme **Intégration**.
-2. Sur la fiche du dépôt, activer **Préversion**. Si le contrôle est masqué, ouvrir **Paramètres → Appareils et services → Marketplace**, sélectionner le dépôt, activer l’entité **Préversion**, puis basculer son interrupteur.
-3. Installer la version proposée et redémarrer Home Assistant. Conserver l’entrée Apple TV actuelle pour reprendre les appareils, les entités et les appairages compatibles.
+2. Installer la version proposée et redémarrer Home Assistant. Conserver l’entrée Apple TV actuelle pour reprendre les appareils, les entités et les appairages compatibles.
 
 Le Marketplace suit les releases de ce dépôt personnalisé et propose les nouvelles versions via son entité de mise à jour. Pour certaines instances, la connexion à GitHub est nécessaire. [Documentation du Marketplace](https://www.home-assistant.io/integrations/marketplace/)
 
-## Installation manuelle de la préversion
+## Installation manuelle
 
 1. Faire une sauvegarde de la configuration Home Assistant.
 2. Dans le répertoire de configuration, créer `custom_components/apple_tv` et y extraire le **contenu** de `apple_tv.zip`. Conserver une copie à part si ce dossier existe déjà.
