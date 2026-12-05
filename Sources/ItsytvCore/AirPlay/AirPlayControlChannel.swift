@@ -99,7 +99,7 @@ final class AirPlayControlChannel {
 
     // MARK: - Enable encryption
 
-    func enableEncryption(verify: AirPlayPairVerify) -> Bool {
+    func enableEncryption(verify: any AirPlayKeySource) -> Bool {
         guard let keys = verify.deriveKeys(
             salt: "Control-Salt",
             outputInfo: "Control-Write-Encryption-Key",
@@ -245,11 +245,13 @@ final class AirPlayControlChannel {
 
     func sendPairingRequest(
         startPIN: Bool = false,
+        transient: Bool = false,
         body: Data? = nil,
         completion: @escaping (Result<Data, Swift.Error>) -> Void
     ) {
         var headers = pairVerifyHeaders()
         headers["Connection"] = "keep-alive"
+        if transient { headers["X-Apple-HKP"] = "4" }
         sendHTTPRequest(method: "POST", path: startPIN ? "/pair-pin-start" : "/pair-setup",
                         body: body, headers: headers, completion: completion)
     }

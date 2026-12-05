@@ -44,7 +44,10 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def connected(self) -> bool:
-        return bool(self.data and self.data.get("companion") == "connected")
+        return bool(self.data and self._is_connected(self.data))
+
+    def _is_connected(self, state: dict[str, Any]) -> bool:
+        return bool(state.get("mrp")) if self.native.homepod else state.get("companion") == "connected"
 
     async def _async_update_data(self) -> dict[str, Any]:
         async with self._lock:
@@ -63,7 +66,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 return _DISCONNECTED
             return await self._connect()
         state = await self.engine.request("status")
-        if state["companion"] == "connected":
+        if self._is_connected(state):
             if self._connected_since is None:
                 self._connected_since = now
             elif now - self._connected_since > 120:
@@ -84,7 +87,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     except EngineRejected:
                         return state
             return state
-        if state["companion"] == "connecting" and now - self._connection_started < 15:
+        if (state["companion"] == "connecting" or state.get("mrp_connecting")) and now - self._connection_started < 15:
             return state
         await self.engine.close()
         self._delay_retry()
@@ -99,7 +102,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self.engine.start()
         self._connection_started = self.hass.loop.time()
         self._airplay_retry_after = self._connection_started + 30
-        return await self.engine.request("connect", **params)
+        return await self.engine.request("connect_airplay" if self.native.homepod else "connect", **params)
 
     def _delay_retry(self) -> None:
         self._connection_started = self._connected_since = None
@@ -113,6 +116,9 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def async_wake(self) -> None:
         await self.async_enable()
+        await self.async_remote_command("wakeup")
+
+    async def _async_wait_for_connection(self) -> None:
         deadline = self.hass.loop.time() + 16
         async with self._lock:
             try:
@@ -121,15 +127,14 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         raise HomeAssistantError("Apple TV remote is disabled")
                     state = await self._refresh()
                     self.async_set_updated_data(state)
-                    if state.get("companion") != "connecting":
+                    if self.connected or state.get("companion") != "connecting":
                         break
                     if self.hass.loop.time() >= deadline:
                         break
                     await asyncio.sleep(0.25)
             except EngineError as err:
                 self._delay_retry()
-                raise HomeAssistantError("Could not connect to wake the Apple TV") from err
-        await self.async_remote_command("wakeup")
+                raise HomeAssistantError("Could not connect to the Apple TV") from err
 
     async def async_disable(self) -> None:
         async with self._lock:
@@ -158,7 +163,12 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise HomeAssistantError("Apple TV connection interrupted") from err
 
     async def async_remote_command(self, command: str, hold: bool = False) -> None:
-        if command in HID:
+        if not self.connected and self.enabled and not self.native.homepod:
+            # A command can arrive while a restart or reconnect is still in progress.
+            await self._async_wait_for_connection()
+        if command == "play_pause" and self.native.homepod:
+            await self.async_execute("media", media="togglePlayPause")
+        elif command in HID:
             await self.async_execute("button", button=HID[command], action="hold" if hold else "click")
         elif command in MEDIA:
             await self.async_execute("media", media=MEDIA[command])

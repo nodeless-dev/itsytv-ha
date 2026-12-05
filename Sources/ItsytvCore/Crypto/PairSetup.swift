@@ -9,7 +9,7 @@ import SRP
 private let log = CoreLog(category: "PairSetup")
 
 /// Handles the SRP-based HAP pair-setup flow shared by Companion and AirPlay.
-final class PairSetup {
+final class PairSetup: AirPlayKeySource {
 
     enum Error: Swift.Error, LocalizedError {
         case invalidServerResponse
@@ -50,12 +50,11 @@ final class PairSetup {
         wrap(startPairingTLV(), type: .pairSetupStart)
     }
 
-    func startPairingTLV() -> Data {
+    func startPairingTLV(transient: Bool = false) -> Data {
         clientKeys = client.generateKeys()
-        return TLV8.encode([
-            (.seqNo, Data([0x01])),
-            (.method, Data([0x00])),
-        ])
+        var fields: [(TLV8.Tag, Data)] = [(.seqNo, Data([1])), (.method, Data([0]))]
+        if transient { fields.append((.flags, Data([0x10]))) }
+        return TLV8.encode(fields)
     }
 
     private func wrap(_ data: Data, type: CompanionFrameType) -> CompanionFrame {
@@ -156,35 +155,9 @@ final class PairSetup {
     }
 
     func verifyAndExchangeIdentity(m4: Data) throws -> (Data, HAPCredentials) {
-        guard let clientKeys, let clientProofBytes, let sessionKey else {
-            throw Error.invalidServerResponse
-        }
-
-        let tlvItems = TLV8.decode(m4)
-
-        if let errorData = TLV8.find(.error, in: tlvItems), let code = errorData.first {
-            throw Error.serverError(code)
-        }
-
-        guard let serverProof = TLV8.find(.proof, in: tlvItems) else {
-            throw Error.missingTLVField("proof")
-        }
-
-        // Verify server's proof: M2 = H(A | M1 | K) with minimal bytes for A
-        let aBytes = trimLeadingZeros(clientKeys.public.bytes)
-        var m2Input = Data()
-        m2Input.append(contentsOf: aBytes)
-        m2Input.append(contentsOf: clientProofBytes)
-        m2Input.append(contentsOf: sessionKey)
-        let expectedM2 = sha512(Array(m2Input))
-
-        guard Array(serverProof) == expectedM2 else {
-            log.error("Server proof mismatch")
-            throw Error.srpVerificationFailed
-        }
+        let sessionKey = try verifyServerProof(m4)
 
         log.info("Server proof verified, building M5 identity exchange")
-
         // Derive signing material for our identity
         // IMPORTANT: the HKDF input key material is K (session key), not raw S
         let signingMaterial = hkdf(
@@ -234,6 +207,43 @@ final class PairSetup {
             serverID: ""
         )
         return (tlvOut, credentials)
+    }
+
+    func verifyServerProof(_ m4: Data) throws -> [UInt8] {
+        guard let clientKeys, let clientProofBytes, let sessionKey else {
+            throw Error.invalidServerResponse
+        }
+
+        let tlvItems = TLV8.decode(m4)
+
+        if let errorData = TLV8.find(.error, in: tlvItems), let code = errorData.first {
+            throw Error.serverError(code)
+        }
+
+        guard let serverProof = TLV8.find(.proof, in: tlvItems) else {
+            throw Error.missingTLVField("proof")
+        }
+
+        // Verify server's proof: M2 = H(A | M1 | K) with minimal bytes for A
+        let aBytes = trimLeadingZeros(clientKeys.public.bytes)
+        var m2Input = Data()
+        m2Input.append(contentsOf: aBytes)
+        m2Input.append(contentsOf: clientProofBytes)
+        m2Input.append(contentsOf: sessionKey)
+        let expectedM2 = sha512(Array(m2Input))
+
+        guard Array(serverProof) == expectedM2 else {
+            log.error("Server proof mismatch")
+            throw Error.srpVerificationFailed
+        }
+
+        return sessionKey
+    }
+
+    func deriveKeys(salt: String, outputInfo: String, inputInfo: String) -> (output: Data, input: Data)? {
+        guard let sessionKey else { return nil }
+        return (hkdf(inputKey: Data(sessionKey), salt: salt, info: outputInfo),
+                hkdf(inputKey: Data(sessionKey), salt: salt, info: inputInfo))
     }
 
     // MARK: - M6: process server's encrypted identity

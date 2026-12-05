@@ -10,7 +10,11 @@ private let log = CoreLog(category: "AirPlayPairVerify")
 /// Handles pair-verify over AirPlay HTTP (POST /pair-verify with TLV8 body).
 /// Same Curve25519 + Ed25519 + HKDF logic as PairVerify but uses raw HTTP
 /// instead of Companion protocol frames.
-final class AirPlayPairVerify {
+protocol AirPlayKeySource {
+    func deriveKeys(salt: String, outputInfo: String, inputInfo: String) -> (output: Data, input: Data)?
+}
+
+final class AirPlayPairVerify: AirPlayKeySource {
 
     enum Error: Swift.Error, LocalizedError {
         case invalidServerResponse

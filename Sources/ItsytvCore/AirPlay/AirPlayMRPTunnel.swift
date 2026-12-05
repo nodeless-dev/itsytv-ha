@@ -23,7 +23,7 @@ final class AirPlayMRPTunnel {
 
     // MARK: - Connect
 
-    func connect(host: String, port: UInt16, credentials: HAPCredentials) {
+    func connect(host: String, port: UInt16, credentials: HAPCredentials?) {
         log.info("AirPlayMRPTunnel starting: \(host):\(port)")
         self.host = host
         self.disconnected = false
@@ -42,7 +42,11 @@ final class AirPlayMRPTunnel {
                 log.error("AirPlay connect failed: \(error.localizedDescription)")
                 self?.onDisconnect?(error)
             case .success:
-                self?.startPairVerify(credentials: credentials)
+                if let credentials {
+                    self?.startPairVerify(credentials: credentials)
+                } else {
+                    self?.startTransientPairing()
+                }
             }
         }
     }
@@ -100,12 +104,35 @@ final class AirPlayMRPTunnel {
                 log.error("AirPlay pair-verify failed: \(error.localizedDescription)")
                 self?.onDisconnect?(error)
             case .success(let verify):
-                self?.enableControlEncryption(verify: verify, credentials: credentials)
+                self?.enableControlEncryption(verify: verify)
             }
         }
     }
 
-    private func enableControlEncryption(verify: AirPlayPairVerify, credentials: HAPCredentials) {
+    private func startTransientPairing() {
+        guard let control = controlChannel else { return }
+        let setup = PairSetup()
+        control.sendPairingRequest(startPIN: true, transient: true) { [weak self, weak control] started in
+            guard let self, let control else { return }
+            do { _ = try started.get() } catch { self.onDisconnect?(error); return }
+            control.sendPairingRequest(transient: true, body: setup.startPairingTLV(transient: true)) {
+                [weak self, weak control] challenge in
+                guard let self, let control else { return }
+                do {
+                    let proof = try setup.processChallengeAndProve(m2: challenge.get(), pin: "3939")
+                    control.sendPairingRequest(transient: true, body: proof) { [weak self] response in
+                        guard let self else { return }
+                        do {
+                            _ = try setup.verifyServerProof(response.get())
+                            self.enableControlEncryption(verify: setup)
+                        } catch { self.onDisconnect?(error) }
+                    }
+                } catch { self.onDisconnect?(error) }
+            }
+        }
+    }
+
+    private func enableControlEncryption(verify: any AirPlayKeySource) {
         guard let controlChannel else { return }
 
         guard controlChannel.enableEncryption(verify: verify) else {
@@ -117,7 +144,7 @@ final class AirPlayMRPTunnel {
         setupEventChannel(verify: verify)
     }
 
-    private func setupEventChannel(verify: AirPlayPairVerify) {
+    private func setupEventChannel(verify: any AirPlayKeySource) {
         guard let controlChannel else { return }
 
         controlChannel.setupEventChannel { [weak self] result in
@@ -131,7 +158,7 @@ final class AirPlayMRPTunnel {
         }
     }
 
-    private func connectEventChannel(port: UInt16, verify: AirPlayPairVerify) {
+    private func connectEventChannel(port: UInt16, verify: any AirPlayKeySource) {
         // Event channel keys — note: output/input are REVERSED because the connection
         // comes FROM the receiver
         guard let keys = verify.deriveKeys(
@@ -169,7 +196,7 @@ final class AirPlayMRPTunnel {
         }
     }
 
-    private func sendRecordThenSetupData(verify: AirPlayPairVerify) {
+    private func sendRecordThenSetupData(verify: any AirPlayKeySource) {
         guard let controlChannel else { return }
 
         controlChannel.sendRecord { [weak self] result in
@@ -184,7 +211,7 @@ final class AirPlayMRPTunnel {
         }
     }
 
-    private func setupDataChannel(verify: AirPlayPairVerify) {
+    private func setupDataChannel(verify: any AirPlayKeySource) {
         guard let controlChannel else { return }
 
         let seed = UInt64.random(in: 0...UInt64(Int.max))
@@ -200,7 +227,7 @@ final class AirPlayMRPTunnel {
         }
     }
 
-    private func connectDataChannel(port: UInt16, seed: UInt64, verify: AirPlayPairVerify) {
+    private func connectDataChannel(port: UInt16, seed: UInt64, verify: any AirPlayKeySource) {
         // Data stream keys — seed appended to salt as string
         let salt = "DataStream-Salt" + String(seed)
         guard let keys = verify.deriveKeys(

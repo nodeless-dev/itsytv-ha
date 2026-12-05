@@ -9,6 +9,11 @@ AIRPLAY = "_airplay._tcp.local."
 # Numeric protocol keys persisted by Home Assistant's official Apple TV integration.
 AIRPLAY_CREDENTIALS = "3"
 COMPANION_CREDENTIALS = "4"
+TRANSIENT_AIRPLAY = "7472616e7369656e74:::"
+
+
+def is_homepod(model: str | None) -> bool:
+    return bool(model and model.casefold().startswith(("audioaccessory", "homepod")))
 
 
 class IncompatibleEntry(ValueError):
@@ -51,9 +56,11 @@ class NativeEntry:
     companion: str | None = field(repr=False)
     airplay: str | None = field(repr=False)
 
+    homepod: bool = False
+
     @classmethod
     def from_data(
-        cls, unique_id: str | None, data: Mapping, *, require_companion: bool = True
+        cls, unique_id: str | None, data: Mapping, *, require_companion: bool = True, homepod: bool = False
     ) -> "NativeEntry":
         name = data.get("name")
         address = data.get("address")
@@ -66,9 +73,13 @@ class NativeEntry:
         credentials = data.get("credentials")
         credentials = credentials if isinstance(credentials, Mapping) else {}
         companion = permanent_pairing(credentials.get(COMPANION_CREDENTIALS))
-        if require_companion and companion is None:
+        homepod = homepod or data.get("homepod") is True
+        if require_companion and companion is None and not homepod:
             raise CompanionPairingRequired("A permanent Companion pairing is required")
-        airplay = permanent_pairing(credentials.get(AIRPLAY_CREDENTIALS))
+        raw_airplay = credentials.get(AIRPLAY_CREDENTIALS)
+        airplay = permanent_pairing(raw_airplay)
+        if homepod and (raw_airplay is None or raw_airplay == TRANSIENT_AIRPLAY):
+            airplay = TRANSIENT_AIRPLAY
         identifiers = data.get("identifiers")
         return cls(
             unique_id,
@@ -81,6 +92,7 @@ class NativeEntry:
             ),
             companion,
             airplay,
+            homepod,
         )
 
 
@@ -126,7 +138,14 @@ def resolve_services(
 
 def connection_parameters(entry: NativeEntry, services: Sequence[Service]) -> dict | None:
     """Build the engine request from discovered addresses and existing credentials."""
-    companion, airplay = resolve_services(entry, services)
+    companion, airplay = resolve_services(entry, services, require_identity=entry.homepod)
+    if entry.homepod:
+        if airplay is None or entry.airplay is None:
+            return None
+        return {
+            "airPlay": entry.airplay, "airPlayHost": airplay.host(entry.address),
+            "airPlayPort": airplay.port,
+        }
     if companion is None or entry.companion is None:
         return None
 

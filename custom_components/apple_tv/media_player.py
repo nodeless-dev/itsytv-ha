@@ -32,7 +32,15 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
 
 
 class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
-    _attr_device_class = MediaPlayerDeviceClass.TV
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_device_class = (
+            MediaPlayerDeviceClass.SPEAKER if coordinator.native.homepod else MediaPlayerDeviceClass.TV
+        )
+
+    @property
+    def available(self) -> bool:
+        return super().available and (not self.coordinator.native.homepod or self.coordinator.connected)
 
     @property
     def state(self) -> MediaPlayerState | None:
@@ -46,8 +54,9 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
 
     @property
     def supported_features(self) -> Feature:
-        features = Feature.TURN_ON | Feature.TURN_OFF
-        if self.coordinator.connected:
+        homepod = self.coordinator.native.homepod
+        features = Feature(0) if homepod else Feature.TURN_ON | Feature.TURN_OFF
+        if self.coordinator.connected and not homepod:
             features |= Feature.VOLUME_STEP
         if self._apps:
             features |= Feature.SELECT_SOURCE | Feature.BROWSE_MEDIA | Feature.PLAY_MEDIA

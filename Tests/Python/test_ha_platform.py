@@ -139,6 +139,17 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                         blocking=True,
                     )
                     command.assert_awaited_once_with("button", button=6, action="hold")
+                    command.reset_mock()
+                    connected = coordinator.data
+                    coordinator.async_set_updated_data({"companion": "connecting", "mrp": False})
+                    command.side_effect = [connected, {}]
+                    await hass.services.async_call(
+                        "remote", "send_command",
+                        {"entity_id": expected["remote"], "command": "suspend"}, blocking=True,
+                    )
+                    self.assertEqual(command.await_count, 2)
+                    command.assert_any_await("status")
+                    command.assert_awaited_with("button", button=12, action="click")
 
                 companion_pairing = entry.data["credentials"]["4"]
                 old_entry_id = entry.entry_id
@@ -183,6 +194,41 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                         registry.async_get_entity_id(platform, "apple_tv", entry.unique_id),
                         entity_id,
                     )
+
+                homepod = ConfigEntry(
+                    data={"name": "Enceinte", "address": "192.0.2.3", "credentials": {}},
+                    discovery_keys=MappingProxyType({}), domain="apple_tv", minor_version=1,
+                    options={}, source="zeroconf", subentries_data=(), title="Enceinte",
+                    unique_id="AA:00:00:00:00:03", version=1,
+                )
+                endpoint = Service(AIRPLAY, homepod.unique_id, ("192.0.2.3",), 7000, "AudioAccessory5,1")
+                with patch.object(hass.config_entries, "async_setup", AsyncMock(return_value=True)):
+                    await hass.config_entries.async_add(homepod)
+                with (
+                    patch("custom_components.apple_tv.packaged_executable"),
+                    patch("custom_components.apple_tv.async_discover", AsyncMock(return_value=[endpoint])),
+                    patch("custom_components.apple_tv.coordinator.async_discover", AsyncMock(return_value=[endpoint])),
+                    patch("custom_components.apple_tv.coordinator.Engine") as engine_class,
+                ):
+                    engine = engine_class.return_value
+                    engine.start = AsyncMock()
+                    engine.close = AsyncMock()
+                    engine.request = AsyncMock(return_value={
+                        "companion": "disconnected", "mrp": True, "commands": ["play", "pause"],
+                        "playing": {"playing": True, "title": "Musique"},
+                    })
+                    try:
+                        await hass.config_entries.async_setup(homepod.entry_id)
+                        await hass.async_block_till_done()
+                        self.assertEqual(homepod.state, ConfigEntryState.LOADED)
+                        self.assertEqual(engine.request.await_args.args, ("connect_airplay",))
+                        player = registry.async_get_entity_id("media_player", "apple_tv", homepod.unique_id)
+                        self.assertEqual(hass.states.get(player).attributes["media_title"], "Musique")
+                        self.assertEqual(hass.states.get(player).attributes["device_class"], "speaker")
+                        self.assertIsNone(registry.async_get_entity_id("remote", "apple_tv", homepod.unique_id))
+                    finally:
+                        if homepod.state is ConfigEntryState.LOADED:
+                            await hass.config_entries.async_unload(homepod.entry_id)
             finally:
                 if entry.state is ConfigEntryState.LOADED:
                     await hass.config_entries.async_unload(entry.entry_id)

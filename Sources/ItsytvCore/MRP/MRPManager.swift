@@ -28,7 +28,7 @@ public final class MRPManager {
     public private(set) var isReady = false
 
     private var tunnel: AirPlayMRPTunnel?
-    private var credentials: HAPCredentials?
+    private var clientID = UUID().uuidString
 
     /// Pending response handlers keyed by identifier string
     private var pendingResponses: [String: (MRP_ProtocolMessage?) -> Void] = [:]
@@ -45,11 +45,11 @@ public final class MRPManager {
 
     // MARK: - Connection lifecycle
 
-    public func connect(host: String, port: UInt16, credentials: HAPCredentials) {
+    public func connect(host: String, port: UInt16, credentials: HAPCredentials?) {
         log.info("MRP connect: \(host):\(port)")
         disconnect()
 
-        self.credentials = credentials
+        if let credentials { clientID = credentials.clientID }
 
         let tunnel = AirPlayMRPTunnel()
         self.tunnel = tunnel
@@ -84,7 +84,6 @@ public final class MRPManager {
         tunnel?.disconnect()
         tunnel = nil
         isReady = false
-        credentials = nil
         responseLock.lock()
         pendingResponses.removeAll()
         responseLock.unlock()
@@ -318,10 +317,8 @@ public final class MRPManager {
     // MARK: - Device info
 
     private func sendDeviceInfo(completion: @escaping (MRP_ProtocolMessage?) -> Void) {
-        guard let credentials else { return }
-
         var deviceInfo = MRP_DeviceInfoMessage()
-        deviceInfo.uniqueIdentifier = credentials.clientID
+        deviceInfo.uniqueIdentifier = clientID
         deviceInfo.name = "itsytv"
         deviceInfo.localizedModelName = "iPhone"
         deviceInfo.applicationBundleIdentifier = "com.apple.TVRemote"

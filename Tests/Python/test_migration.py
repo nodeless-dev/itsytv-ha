@@ -8,6 +8,7 @@ from custom_components.apple_tv.migration import (
     IncompatibleEntry,
     NativeEntry,
     Service,
+    TRANSIENT_AIRPLAY,
     connection_parameters,
     resolve_services,
 )
@@ -24,6 +25,19 @@ class TestMigration(unittest.TestCase):
             "credentials": {"3": self.airplay, "4": self.companion, "5": None},
         }
         self.unique_id = "AA:00:00:00:00:01"
+
+    def test_homepod_reuses_airplay_without_a_companion_pairing(self):
+        service = Service(AIRPLAY, self.unique_id, ("192.0.2.2",), 7000, "AudioAccessory5,1")
+        for pairing in (self.airplay, TRANSIENT_AIRPLAY, None):
+            with self.subTest(pairing=pairing):
+                entry = NativeEntry.from_data(
+                    self.unique_id, {**self.data, "credentials": {"3": pairing}}, homepod=True
+                )
+                self.assertEqual(connection_parameters(entry, [service]), {
+                    "airPlay": pairing or TRANSIENT_AIRPLAY,
+                    "airPlayHost": "192.0.2.2",
+                    "airPlayPort": 7000,
+                })
 
     def test_preserves_credentials_and_registry_identity_after_ip_change(self):
         entry = NativeEntry.from_data(self.unique_id, self.data)

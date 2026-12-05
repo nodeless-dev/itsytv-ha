@@ -21,6 +21,9 @@ from .migration import (
     COMPANION_CREDENTIALS,
     IncompatibleEntry,
     NativeEntry,
+    TRANSIENT_AIRPLAY,
+    is_homepod,
+    normalize_identifier,
     permanent_pairing,
     resolve_services,
 )
@@ -45,6 +48,30 @@ class AppleTVConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input:
             name_or_address = user_input["device_input"].strip()
             options = await async_discover(self.hass)
+            homepods = [
+                service for service in options
+                if service.protocol == AIRPLAY and service.identifier and is_homepod(service.model)
+                and (name_or_address in service.addresses
+                     or (service.name or "").casefold() == name_or_address.casefold())
+            ]
+            if len(homepods) == 1:
+                homepod = homepods[0]
+                identity = homepod.identifier
+                await self.async_set_unique_id(identity)
+                self._abort_if_unique_id_configured()
+                for existing in self._async_current_entries(include_ignore=False):
+                    native_ids = existing.data.get("identifiers") or (existing.unique_id,)
+                    if any(isinstance(value, str) and normalize_identifier(value) == normalize_identifier(identity)
+                           for value in native_ids):
+                        return self.async_abort(reason="already_configured")
+                self._data = {
+                    CONF_NAME: homepod.name or name_or_address,
+                    "address": homepod.host(name_or_address),
+                    "identifiers": [identity],
+                    "homepod": True,
+                    "credentials": {AIRPLAY_CREDENTIALS: TRANSIENT_AIRPLAY},
+                }
+                return self._finish()
             matches = [
                 service for service in options if service.protocol == COMPANION
                 and (
@@ -111,6 +138,18 @@ class AppleTVConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         companion, airplay = resolve_services(
             native, await async_discover(self.hass), require_identity=True
         )
+        if native.homepod or (airplay is not None and is_homepod(airplay.model)):
+            if airplay is None:
+                return self.async_abort(reason="airplay_not_found")
+            credentials = entry.data.get("credentials")
+            self._data = {
+                **entry.data,
+                "homepod": True,
+                "credentials": dict(credentials) if isinstance(credentials, Mapping) else {},
+            }
+            self._previous_entry = entry
+            self._airplay_endpoint = (airplay.host(native.address), airplay.port)
+            return await self._begin_airplay()
         needs_companion = step_id == "reauth_confirm" or native.companion is None
         needs_airplay = step_id == "reconfigure" or native.airplay is None
         if needs_companion and companion is None:

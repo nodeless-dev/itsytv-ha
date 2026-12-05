@@ -24,7 +24,7 @@ Pour revenir à l’intégration officielle en gardant les entités, utiliser la
 
 Les appairages HAP permanents sont repris automatiquement. Si l’appairage AirPlay est ancien ou transitoire, la télécommande Companion fonctionne avec ses identifiants existants. Utiliser **Reconfigurer** sur l’intégration pour rétablir les métadonnées via un nouveau PIN AirPlay. L’entrée HA et les trois identifiants d’entité sont conservés. Une authentification Companion invalide exige de ressaisir le PIN via **Réauthentifier**.
 
-Les Apple TV qui exposent seulement DMAP ou MRP direct, ainsi que les HomePod, sortent du périmètre de ce moteur. L’ajout d’une nouvelle Apple TV compatible demande les codes Companion et AirPlay.
+Les HomePod utilisent le tunnel AirPlay 2 pour les métadonnées et les commandes de lecture signalées par l’appareil. Ajoute le HomePod par son nom ou son adresse IP. Les entités de télécommande et de focus clavier sont propres aux Apple TV. Les modèles Apple TV qui exposent seulement DMAP ou MRP direct sortent du périmètre.
 
 ## Développement
 

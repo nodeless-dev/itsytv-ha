@@ -28,6 +28,8 @@ private enum EngineError: String, Error {
 
 private final class Engine {
     private var manager: AppleTVManager?
+    private var airPlayOnly: MRPManager?
+    private var mrp: MRPManager? { manager?.mrpManager ?? airPlayOnly }
     private var pairedCredentials: HAPCredentials?
     private var airPlayPairing: AirPlayPairing?
 
@@ -70,6 +72,19 @@ private final class Engine {
         switch request.command {
         case "hello":
             return ["version": 1]
+        case "connect_airplay":
+            guard let host = request.airPlayHost, !host.isEmpty,
+                  let port = request.airPlayPort, port > 0, let pairing = request.airPlay else {
+                throw EngineError.invalidValue
+            }
+            let credentials = pairing == "7472616e7369656e74:::" ? nil : try HAPCredentials(pyatv: pairing)
+            manager?.disconnect()
+            manager = nil
+            airPlayOnly?.disconnect()
+            let mrp = MRPManager()
+            airPlayOnly = mrp
+            mrp.connect(host: host, port: port, credentials: credentials)
+            return status()
         case "connect":
             guard let device = request.device, !device.host.isEmpty, device.port > 0 else {
                 throw EngineError.invalidValue
@@ -83,6 +98,8 @@ private final class Engine {
                 )
             }
             manager?.disconnect()
+            airPlayOnly?.disconnect()
+            airPlayOnly = nil
             pairedCredentials = nil
             let session = AppleTVManager.ManagedSession(companionCredentials: companion, airPlay: airPlay) { [weak self] pairing in
                 self?.pairedCredentials = pairing
@@ -104,12 +121,14 @@ private final class Engine {
         case "status":
             return status()
         case "artwork":
-            guard let artwork = manager?.mrpManager.nowPlaying?.artworkData,
+            guard let artwork = mrp?.nowPlaying?.artworkData,
                   artwork.count <= 2 * 1024 * 1024 else { return [:] }
             return ["data": artwork.base64EncodedString()]
         case "disconnect":
             manager?.disconnect()
             manager = nil
+            airPlayOnly?.disconnect()
+            airPlayOnly = nil
             pairedCredentials = nil
             return status()
         case "pin":
@@ -127,7 +146,7 @@ private final class Engine {
             try companion(request, manager: manager)
             return [:]
         case "media", "seek", "volume", "mute":
-            guard let mrp = manager?.mrpManager, mrp.isReady else { throw EngineError.notConnected }
+            guard let mrp, mrp.isReady else { throw EngineError.notConnected }
             try media(request, mrp: mrp)
             return [:]
         default:
@@ -256,27 +275,26 @@ private final class Engine {
     }
 
     private func status() -> [String: Any] {
-        guard let manager else { return ["companion": "disconnected", "mrp": false] }
+        guard let mrp else { return ["companion": "disconnected", "mrp": false] }
         let connection: String
-        switch manager.connectionStatus {
+        switch manager?.connectionStatus ?? .disconnected {
         case .connected: connection = "connected"
         case .connecting: connection = "connecting"
         case .pairing: connection = "pairing"
         case .disconnected: connection = "disconnected"
         case .localNetworkDenied, .error: connection = "error"
         }
-        let mrp = manager.mrpManager
         var state: [String: Any] = [
             "companion": connection,
             "mrp": mrp.isReady,
             "mrp_connecting": mrp.isConnected && !mrp.isReady,
-            "keyboard_focused": manager.keyboardFocused,
-            "apps": manager.installedApps.map { ["id": $0.bundleID, "name": $0.name] },
-            "commands": mrp.supportedCommands.union(manager.companionMediaCommands).map(\.rawValue).sorted(),
-            "power": manager.power.rawValue,
+            "keyboard_focused": manager?.keyboardFocused ?? false,
+            "apps": (manager?.installedApps ?? []).map { ["id": $0.bundleID, "name": $0.name] },
+            "commands": mrp.supportedCommands.union(manager?.companionMediaCommands ?? []).map(\.rawValue).sorted(),
+            "power": manager?.power.rawValue ?? "unknown",
         ]
-        state["volume"] = manager.volume
-        state["os_version"] = manager.osVersion
+        state["volume"] = manager?.volume
+        state["os_version"] = manager?.osVersion
         state["active_app"] = mrp.activeAppBundleID
         if let playing = mrp.nowPlaying {
             var playback: [String: Any] = [
