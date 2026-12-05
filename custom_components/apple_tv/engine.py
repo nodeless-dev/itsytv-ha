@@ -47,7 +47,9 @@ def packaged_executable() -> Path:
             return Path(_ENGINE_DIRECTORY.name) / basename
         compressed = Path(__file__).with_name("bin") / f"{basename}.gz"
         try:
-            directory = TemporaryDirectory(prefix="ha-itsytv-")
+            # HA OS can mount /tmp with noexec. Use the installed package's
+            # filesystem, which is also where Marketplace installed the payload.
+            directory = TemporaryDirectory(prefix=".itsytv-", dir=compressed.parent)
             try:
                 executable = Path(directory.name) / basename
                 with gzip.open(compressed, "rb") as source, executable.open("xb") as target:
@@ -86,7 +88,8 @@ class Engine:
                     limit=_MAX_RESPONSE,
                 )
             except OSError as err:
-                raise EngineError("Could not start the packaged ItsyTV engine") from err
+                reason = err.strerror or type(err).__name__
+                raise EngineError(f"Could not start the packaged ItsyTV engine: {reason}") from err
             try:
                 response = await self._exchange("hello")
                 if response.get("version") != _ENGINE_VERSION:
