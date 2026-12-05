@@ -1,0 +1,99 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurer une Apple TV ou un HomePod",
+        "data": {
+          "device_input": "Nom ou adresse IP de l’appareil"
+        }
+      },
+      "pin": {
+        "title": "Appairer l’Apple TV",
+        "description": "Saisir le code à quatre chiffres affiché par l’Apple TV.",
+        "data": {
+          "pin": "Code PIN"
+        }
+      },
+      "airplay_pin": {
+        "title": "Appairer AirPlay",
+        "description": "Saisir le code d’appairage AirPlay à quatre chiffres de l’appareil.",
+        "data": {
+          "pin": "Code PIN AirPlay"
+        }
+      },
+      "reconfigure": {
+        "title": "Rétablir les informations de lecture",
+        "description": "Renouveler l’appairage AirPlay de cet appareil en conservant ses entités Home Assistant."
+      },
+      "reauth_confirm": {
+        "title": "Renouveler l’appairage",
+        "description": "Continuer pour renouveler l’appairage nécessaire à la connexion avec cet appareil."
+      }
+    },
+    "error": {
+      "device_not_found": "Impossible de trouver une Apple TV ou un HomePod unique avec ce nom ou cette adresse.",
+      "invalid_pin": "Saisir les quatre chiffres du code d’appairage."
+    },
+    "abort": {
+      "already_configured": "Cet appareil est déjà configuré.",
+      "cannot_connect": "Impossible de joindre l’Apple TV pour l’appairer.",
+      "cannot_pair": "L’appairage de l’Apple TV a échoué.",
+      "airplay_not_found": "Aucun service AirPlay trouvé pour cet appareil.",
+      "cannot_pair_airplay": "L’appairage AirPlay a échoué. Vérifier les réglages d’accès AirPlay de l’appareil et sa connexion au réseau.",
+      "device_not_found": "Impossible de trouver l’appareil sur le réseau local.",
+      "reconfigure_successful": "L’appairage AirPlay a été mis à jour.",
+      "reauth_successful": "L’appairage de l’appareil a été mis à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "start_off": "Laisser l’appareil déconnecté au démarrage de Home Assistant"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "keyboard_focused": {
+        "name": "Focus clavier"
+      }
+    }
+  },
+  "services": {
+    "set_keyboard_text": {
+      "name": "Remplacer le texte",
+      "description": "Remplacer le texte dans le champ actif de l’Apple TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        },
+        "text": {
+          "name": "Texte"
+        }
+      }
+    },
+    "append_keyboard_text": {
+      "name": "Ajouter du texte",
+      "description": "Ajouter du texte à la fin du champ actif de l’Apple TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        },
+        "text": {
+          "name": "Texte"
+        }
+      }
+    },
+    "clear_keyboard_text": {
+      "name": "Effacer le texte",
+      "description": "Vider le champ actif de l’Apple TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        }
+      }
+    }
+  }
+}

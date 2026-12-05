@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up an Apple TV",
+        "title": "Set up an Apple TV or HomePod",
         "data": {
           "device_input": "Device name or IP address"
         }
@@ -16,39 +16,40 @@
       },
       "airplay_pin": {
         "title": "Pair AirPlay for playback information",
-        "description": "Enter the new four-digit AirPlay code displayed by the Apple TV.",
+        "description": "Enter the four-digit AirPlay pairing code for the device.",
         "data": {
           "pin": "AirPlay PIN"
         }
       },
       "reconfigure": {
         "title": "Restore AirPlay playback information",
-        "description": "Re-pair the AirPlay service for this Apple TV while keeping its existing Home Assistant device and entities."
+        "description": "Renew AirPlay pairing for this device and keep its existing Home Assistant entities."
       },
       "reauth_confirm": {
-        "title": "Reconnect the Apple TV remote",
-        "description": "The stored Companion pairing must be replaced. Continue to enter the PIN displayed by this Apple TV."
+        "title": "Renew device pairing",
+        "description": "Continue to renew the pairing required to connect to this device."
       }
     },
     "error": {
-      "device_not_found": "Could not locate a single Apple TV at this name or address.",
-      "invalid_pin": "Enter the four digits displayed by the Apple TV."
+      "device_not_found": "Could not find a single Apple TV or HomePod with this name or address.",
+      "invalid_pin": "Enter the four digits of the pairing code."
     },
     "abort": {
-      "already_configured": "This Apple TV is already configured.",
+      "already_configured": "This device is already configured.",
       "cannot_connect": "Could not reach the Apple TV to pair it.",
       "cannot_pair": "The Apple TV did not complete pairing.",
-      "airplay_not_found": "An AirPlay service could not be matched to the selected Apple TV.",
-      "cannot_pair_airplay": "AirPlay pairing could not finish. Check whether the Apple TV allows AirPlay on your local network.",
-      "reconfigure_successful": "AirPlay pairing was updated for the existing Apple TV.",
-      "reauth_successful": "The existing Apple TV was reauthenticated."
+      "airplay_not_found": "Could not find an AirPlay service for this device.",
+      "cannot_pair_airplay": "AirPlay pairing failed. Check the device’s AirPlay access settings and network connection.",
+      "reconfigure_successful": "AirPlay pairing was updated.",
+      "reauth_successful": "Device pairing was updated.",
+      "device_not_found": "Could not find the device on the local network."
     }
   },
   "options": {
     "step": {
       "init": {
         "data": {
-          "start_off": "Start with the remote disconnected"
+          "start_off": "Keep the device disconnected when Home Assistant starts"
         }
       }
     }
@@ -57,6 +58,41 @@
     "binary_sensor": {
       "keyboard_focused": {
         "name": "Keyboard focus"
+      }
+    }
+  },
+  "services": {
+    "set_keyboard_text": {
+      "name": "Set keyboard text",
+      "description": "Replace the text in the focused Apple TV field.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        },
+        "text": {
+          "name": "Text"
+        }
+      }
+    },
+    "append_keyboard_text": {
+      "name": "Append keyboard text",
+      "description": "Append text to the focused Apple TV field.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        },
+        "text": {
+          "name": "Text"
+        }
+      }
+    },
+    "clear_keyboard_text": {
+      "name": "Clear keyboard text",
+      "description": "Clear the focused Apple TV field.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apple TV"
+        }
       }
     }
   }

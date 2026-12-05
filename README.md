@@ -1,40 +1,43 @@
-# Apple TV (ItsyTV) pour Home Assistant
+# ItsyTV for Home Assistant
 
-Pour Home Assistant 2026.12 ou ultérieur.
+[Français](docs/fr.md) · [Releases](https://github.com/nodeless-dev/itsytv-ha/releases) · [Report an issue](https://github.com/nodeless-dev/itsytv-ha/issues)
 
-Cette intégration utilise le moteur Swift d’ItsyTV sur Home Assistant 2026.12. Le paquet embarque les exécutables Linux statiques ARM64 et x86-64. Il s’appuie sur la découverte réseau de Home Assistant.
+ItsyTV is a community integration for local control and playback information on Apple TV and HomePod. It uses standard Home Assistant entities that work with built-in dashboard cards and Mushroom.
 
-Companion pilote l’Apple TV. AirPlay transporte les informations de lecture et les commandes MediaRemote, dont la progression. Les cartes natives et Mushroom utilisent les entités `media_player` et `remote` existantes. L’envoi de fichiers, de sons ou de vidéos depuis Home Assistant est hors périmètre. Cette V1 ne reprend pas les réglages de lecture aléatoire et de répétition.
+## Compatibility
 
-## Installer via le Marketplace
+- **Home Assistant** 2026.12 or later on 64-bit Linux (ARM64 or x86-64). The release includes the Swift engine for both architectures. Home Assistant and the devices need to be reachable over the local network with mDNS discovery.
+- **Apple TV** uses Companion for remote and power commands and AirPlay 2 for playback information. It exposes a media player, a remote and a keyboard-focus sensor. Apple TV models that expose only DMAP or direct MRP are outside the supported scope.
+- **HomePod** uses AirPlay 2 for playback information and the playback commands reported by the speaker. It exposes a media player. Physical HomePod compatibility is still being verified.
 
-1. Dans **Paramètres → Marketplace → Dépôts personnalisés**, ajouter `https://github.com/nodeless-dev/itsytv-ha` comme **Intégration**.
-2. Installer la version proposée et redémarrer Home Assistant. Conserver l’entrée Apple TV actuelle pour reprendre les appareils, les entités et les appairages compatibles.
+Media streaming from Home Assistant, shuffle and repeat are outside the integration’s scope.
 
-Le Marketplace suit les releases de ce dépôt personnalisé et propose les nouvelles versions via son entité de mise à jour. Pour certaines instances, la connexion à GitHub est nécessaire. [Documentation du Marketplace](https://www.home-assistant.io/integrations/marketplace/)
+## Install or update
 
-## Installation manuelle
+ItsyTV replaces the built-in `apple_tv` integration. Back up Home Assistant before switching and keep existing device entries to retain entity IDs and compatible pairings.
 
-1. Faire une sauvegarde de la configuration Home Assistant.
-2. Dans le répertoire de configuration, créer `custom_components/apple_tv` et y extraire le **contenu** de `apple_tv.zip`. Conserver une copie à part si ce dossier existe déjà.
-3. Redémarrer Home Assistant. Garder l’intégration Apple TV et ses appareils existants. L’extension reprend leur domaine, leurs identifiants et leurs appairages HAP permanents.
-4. Vérifier la télécommande, le titre, la pochette et la progression sur les cartes existantes. Tester une mise en veille, un réveil depuis la télécommande physique et le retour après une coupure réseau.
+1. Open **Settings → Marketplace** and add `https://github.com/nodeless-dev/itsytv-ha` as a custom **Integration** repository. The Marketplace may require a connected GitHub account.
+2. Install **Apple TV (ItsyTV)** and restart Home Assistant. Future updates are available from the same Marketplace entry.
+3. For a new device, open **Settings → Devices & services → Add integration**, select **Apple TV (ItsyTV)** and enter the device name or IP address.
 
-Pour revenir à l’intégration officielle en gardant les entités, utiliser la sauvegarde prise avant l’installation Marketplace. Pour une installation manuelle, retirer uniquement le dossier `custom_components/apple_tv`, puis redémarrer Home Assistant.
+For manual installation, extract the contents of `apple_tv.zip` into `custom_components/apple_tv` in the Home Assistant configuration directory, then restart Home Assistant. Keep a copy of the previous directory when updating a manual installation.
 
-Les appairages HAP permanents sont repris automatiquement. Si l’appairage AirPlay est ancien ou transitoire, la télécommande Companion fonctionne avec ses identifiants existants. Utiliser **Reconfigurer** sur l’intégration pour rétablir les métadonnées via un nouveau PIN AirPlay. L’entrée HA et les trois identifiants d’entité sont conservés. Une authentification Companion invalide exige de ressaisir le PIN via **Réauthentifier**.
+## Pairing and troubleshooting
 
-Les HomePod utilisent le tunnel AirPlay 2 pour les métadonnées et les commandes de lecture signalées par l’appareil. Ajoute le HomePod par son nom ou son adresse IP. Les entités de télécommande et de focus clavier sont propres aux Apple TV. Les modèles Apple TV qui exposent seulement DMAP ou MRP direct sortent du périmètre.
+- New Apple TV entries use Companion and AirPlay pairing. If controls work but playback information is missing, use **Reconfigure** on the existing entry to renew AirPlay pairing. If Home Assistant asks for **Re-authentication**, follow the pairing instructions for the device.
+- The Apple TV keyboard-focus sensor is on when a text field is focused. The media player entity reports playback state.
+- When reporting an issue, include the Home Assistant and ItsyTV versions, the device model and software version, the steps to reproduce the issue and relevant log entries. Remove credentials and pairing codes before sharing logs.
+- To return to the built-in integration, use the backup taken before switching. For a manual installation, remove the custom component directory and restart Home Assistant.
 
-## Développement
+[Home Assistant Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/)
 
-- `swift test` pour le moteur Swift.
-- Avec Home Assistant 2026.12 installé dans un environnement Python de test, `ITSYTV_TEST_ENGINE=… python -m unittest discover -s Tests/Python` pour les échanges avec le moteur et la reprise des identifiants dans le registre HA.
-- `scripts/build-linux-engine.sh <aarch64|x86_64> <dossier>` avec la chaîne Swift 6.4.3 et le SDK Linux statique correspondant. `ITSYTV_SWIFT` et `ITSYTV_SWIFT_SDKS` permettent de pointer vers une chaîne de compilation isolée.
-- `scripts/package-marketplace.sh <dossier-des-binaires> <dossier-de-sortie>` crée l’archive à joindre à une version Marketplace.
+## Development
 
-Pour publier une mise à jour, faire correspondre le tag GitHub à `version` dans le manifeste, joindre `apple_tv.zip` à la release et conserver les releases précédentes. Utiliser le statut GitHub **Pre-release** pour les versions d’essai.
+- Run `swift test` for the engine tests.
+- In a Python environment with Home Assistant 2026.12 installed, run `ITSYTV_TEST_ENGINE=… python -m unittest discover -s Tests/Python`. Set `ITSYTV_TEST_ENGINE` to the path of a locally built engine.
+- Build the Linux binaries with `scripts/build-linux-engine.sh <aarch64|x86_64> <output-directory>` and the Swift 6.4.3 static Linux SDK. `ITSYTV_SWIFT` and `ITSYTV_SWIFT_SDKS` select a specific toolchain and SDK directory.
+- Create the Marketplace archive with `scripts/package-marketplace.sh <binary-directory> <output-directory>`. The release tag must match the manifest version. Attach `apple_tv.zip` to the GitHub release.
 
-## Licence
+## License
 
-Le moteur dérive d’[ItsyTV Core, commit 0a09f06](https://github.com/nickustinov/itsytv-core/tree/0a09f06f5bd52287ae415d7a210eea7e181bbf27), que Nick Ustinov déclare sous licence MIT. Le fichier [LICENSE](LICENSE) reprend le texte MIT et l’attribution publiés par le même auteur dans ItsyTV macOS. Le README d’origine et les notices des bibliothèques sont inclus. [Déclaration amont](https://github.com/nickustinov/itsytv-core#license) · [Fichier MIT d’ItsyTV macOS](https://github.com/nickustinov/itsytv-macos/blob/main/LICENSE)
+MIT. The engine is based on [ItsyTV Core](https://github.com/nickustinov/itsytv-core/tree/0a09f06f5bd52287ae415d7a210eea7e181bbf27) by Nick Ustinov. See [LICENSE](LICENSE), [third-party notices](LICENSES/README.md) and the [upstream README](docs/upstream-itsytv-core.md).
