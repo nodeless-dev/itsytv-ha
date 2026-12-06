@@ -14,6 +14,8 @@ Les métadonnées AirPlay dépendent de l’appareil source et de son applicatio
 
 L’envoi de médias depuis Home Assistant, la lecture aléatoire et la répétition sont hors périmètre.
 
+L’Apple TV fournit un capteur Activité et un attribut `activity` sur le lecteur multimédia pour les cartes et les automatisations. Les valeurs sont `idle` (aucune activité signalée), `home` (écran d’accueil signalé par tvOS), `app` (application multimédia signalée sans lecture) et `media` (lecture en cours ou en pause). L’attribut est absent lorsque l’activité est inconnue. Une app au premier plan qui ne publie pas d’informations multimédias peut apparaître comme inactive.
+
 ## Installation et mise à jour
 
 ItsyTV remplace l’intégration Apple TV intégrée à Home Assistant. Effectuer une sauvegarde avant de basculer et conserver les entrées existantes pour préserver les identifiants d’entité et les appairages compatibles.
@@ -27,7 +29,7 @@ Pour une installation manuelle, extraire le contenu de `apple_tv.zip` dans `cust
 ## Appairage et dépannage
 
 - Une nouvelle Apple TV utilise les appairages Companion et AirPlay. Si les commandes fonctionnent mais que les informations de lecture sont absentes, utiliser **Reconfigurer** sur l’entrée existante pour renouveler l’appairage AirPlay. Si Home Assistant demande de **Réauthentifier** l’appareil, suivre les instructions d’appairage affichées.
-- Le capteur de focus clavier de l’Apple TV s’active lorsqu’un champ de texte a le focus. L’état de lecture est fourni par le lecteur multimédia.
+- La télécommande indique l’état d’alimentation de l’Apple TV et envoie les commandes de réveil ou de veille. Le capteur de focus clavier est un diagnostic désactivé par défaut pour les nouvelles entités.
 - Pour signaler un problème, indiquer les versions de Home Assistant et d’ItsyTV, le modèle et la version logicielle de l’appareil, les étapes de reproduction et les extraits de journal pertinents. Retirer les identifiants d’authentification et les codes d’appairage avant de partager un journal.
 - Pour revenir à l’intégration intégrée, utiliser la sauvegarde réalisée avant le changement. En cas d’installation manuelle, retirer le dossier du composant personnalisé puis redémarrer Home Assistant.
 

@@ -95,14 +95,36 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                         entity_id,
                     )
                 self.assertTrue(hass.services.has_service("apple_tv", "set_keyboard_text"))
+                activity_sensor = registry.async_get_entity_id("sensor", "apple_tv", entry.unique_id)
+                self.assertIsNotNone(activity_sensor)
                 coordinator = entry.runtime_data
                 coordinator._with_reported_power({"power": "asleep"})
                 coordinator.async_set_updated_data(coordinator._disconnected_state())
                 await hass.async_block_till_done()
                 self.assertEqual(hass.states.get(expected["media_player"]).state, "off")
+                self.assertEqual(hass.states.get(expected["remote"]).state, "off")
+                self.assertEqual(registry.async_get(expected["binary_sensor"]).entity_category, "diagnostic")
                 coordinator._with_reported_power({"power": "awake"})
                 self.assertNotIn("power", coordinator._disconnected_state())
                 coordinator.enabled = True
+                coordinator.async_set_updated_data({
+                    "companion": "connected", "mrp": True, "power": "awake",
+                    "active_app": "org.example.television", "active_app_name": "Example TV",
+                })
+                await hass.async_block_till_done()
+                open_app = hass.states.get(expected["media_player"])
+                self.assertEqual(open_app.state, "on")
+                self.assertEqual(open_app.attributes["app_name"], "Example TV")
+                self.assertEqual(open_app.attributes["activity"], "app")
+                self.assertEqual(hass.states.get(activity_sensor).state, "app")
+                self.assertEqual(hass.states.get(expected["remote"]).state, "on")
+                for bundle, activity in (("com.apple.PineBoard", "home"), (None, "idle")):
+                    coordinator.async_set_updated_data({
+                        "companion": "connected", "mrp": True, "power": "awake", "active_app": bundle,
+                    })
+                    await hass.async_block_till_done()
+                    self.assertEqual(hass.states.get(expected["media_player"]).attributes["activity"], activity)
+                    self.assertEqual(hass.states.get(activity_sensor).state, activity)
                 coordinator.async_set_updated_data({
                     "companion": "connected",
                     "mrp": True,
@@ -115,6 +137,8 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                 await hass.async_block_till_done()
                 state = hass.states.get(expected["media_player"])
                 self.assertEqual(state.state, "playing")
+                self.assertEqual(state.attributes["activity"], "media")
+                self.assertEqual(hass.states.get(activity_sensor).state, "media")
                 self.assertEqual(state.attributes["media_title"], "Exemple")
                 self.assertEqual(state.attributes["source"], "Music")
                 self.assertTrue(state.attributes["supported_features"] & MediaPlayerEntityFeature.PAUSE)
@@ -150,6 +174,11 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                     await hass.services.async_call(
                         "media_player", "turn_off",
                         {"entity_id": expected["media_player"]}, blocking=True,
+                    )
+                    command.assert_awaited_once_with("button", button=12, action="click")
+                    command.reset_mock()
+                    await hass.services.async_call(
+                        "remote", "turn_off", {"entity_id": expected["remote"]}, blocking=True,
                     )
                     command.assert_awaited_once_with("button", button=12, action="click")
                     command.reset_mock()
@@ -235,7 +264,7 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                     engine.close = AsyncMock()
                     engine.request = AsyncMock(return_value={
                         "companion": "disconnected", "mrp": True, "commands": ["play", "pause"],
-                        "playing": {"playing": True, "title": "Musique"},
+                        "playing": {"playing": True, "title": "Musique", "artist": "Artiste", "content_type": "music", "artwork": "picture"},
                     })
                     try:
                         await hass.config_entries.async_setup(homepod.entry_id)
@@ -244,8 +273,12 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(engine.request.await_args.args, ("connect_airplay",))
                         player = registry.async_get_entity_id("media_player", "apple_tv", homepod.unique_id)
                         self.assertEqual(hass.states.get(player).attributes["media_title"], "Musique")
+                        self.assertEqual(hass.states.get(player).attributes["media_artist"], "Artiste")
+                        self.assertEqual(hass.states.get(player).attributes["media_content_type"], "music")
+                        self.assertIn("/api/media_player_proxy/", hass.states.get(player).attributes["entity_picture"])
                         self.assertEqual(hass.states.get(player).attributes["device_class"], "speaker")
                         self.assertIsNone(registry.async_get_entity_id("remote", "apple_tv", homepod.unique_id))
+                        self.assertIsNone(registry.async_get_entity_id("sensor", "apple_tv", homepod.unique_id))
                     finally:
                         if homepod.state is ConfigEntryState.LOADED:
                             await hass.config_entries.async_unload(homepod.entry_id)

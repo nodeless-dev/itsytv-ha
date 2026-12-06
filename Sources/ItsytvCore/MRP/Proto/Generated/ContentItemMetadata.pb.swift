@@ -169,6 +169,15 @@ nonisolated struct MRP_ContentItemMetadata: @unchecked Sendable {
   /// Clears the value of `contentIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearContentIdentifier() {_uniqueStorage()._contentIdentifier = nil}
 
+  var mediaType: Int32 {
+    get {_storage._mediaType ?? 0}
+    set {_uniqueStorage()._mediaType = newValue}
+  }
+  /// Returns true if `mediaType` has been explicitly set.
+  var hasMediaType: Bool {_storage._mediaType != nil}
+  /// Clears the value of `mediaType`. Subsequent reads from it will return its default value.
+  mutating func clearMediaType() {_uniqueStorage()._mediaType = nil}
+
   var artworkURL: String {
     get {_storage._artworkURL ?? String()}
     set {_uniqueStorage()._artworkURL = newValue}
@@ -207,7 +216,7 @@ nonisolated struct MRP_ContentItemMetadata: @unchecked Sendable {
 
 nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "ContentItemMetadata"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{1}isContainer\0\u{1}isPlayable\0\u{1}playbackProgress\0\u{1}albumName\0\u{1}trackArtistName\0\u{1}albumArtistName\0\u{2}\u{6}duration\0\u{1}localizedContentRating\0\u{2}\u{4}artworkAvailable\0\u{2}\u{9}collectionIdentifier\0\u{2}\u{3}artworkMIMEType\0\u{2}\u{4}elapsedTime\0\u{2}\u{4}playbackRate\0\u{2}\u{5}contentIdentifier\0\u{2}\u{1a}artworkURL\0\u{2}\u{4}elapsedTimeTimestamp\0\u{2}\u{6}artworkIdentifier\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{1}isContainer\0\u{1}isPlayable\0\u{1}playbackProgress\0\u{1}albumName\0\u{1}trackArtistName\0\u{1}albumArtistName\0\u{2}\u{6}duration\0\u{1}localizedContentRating\0\u{2}\u{4}artworkAvailable\0\u{2}\u{9}collectionIdentifier\0\u{2}\u{3}artworkMIMEType\0\u{2}\u{4}elapsedTime\0\u{2}\u{4}playbackRate\0\u{2}\u{5}contentIdentifier\0\u{2}\u{14}mediaType\0\u{2}\u{6}artworkURL\0\u{2}\u{4}elapsedTimeTimestamp\0\u{2}\u{6}artworkIdentifier\0")
 
   fileprivate class _StorageClass {
     var _title: String? = nil
@@ -226,6 +235,7 @@ nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProto
     var _elapsedTime: Double? = nil
     var _playbackRate: Float? = nil
     var _contentIdentifier: String? = nil
+    var _mediaType: Int32? = nil
     var _artworkURL: String? = nil
     var _elapsedTimeTimestamp: Double? = nil
     var _artworkIdentifier: String? = nil
@@ -255,6 +265,7 @@ nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProto
       _elapsedTime = source._elapsedTime
       _playbackRate = source._playbackRate
       _contentIdentifier = source._contentIdentifier
+      _mediaType = source._mediaType
       _artworkURL = source._artworkURL
       _elapsedTimeTimestamp = source._elapsedTimeTimestamp
       _artworkIdentifier = source._artworkIdentifier
@@ -292,6 +303,7 @@ nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProto
         case 35: try { try decoder.decodeSingularDoubleField(value: &_storage._elapsedTime) }()
         case 39: try { try decoder.decodeSingularFloatField(value: &_storage._playbackRate) }()
         case 44: try { try decoder.decodeSingularStringField(value: &_storage._contentIdentifier) }()
+        case 64: try { try decoder.decodeSingularInt32Field(value: &_storage._mediaType) }()
         case 70: try { try decoder.decodeSingularStringField(value: &_storage._artworkURL) }()
         case 74: try { try decoder.decodeSingularDoubleField(value: &_storage._elapsedTimeTimestamp) }()
         case 80: try { try decoder.decodeSingularStringField(value: &_storage._artworkIdentifier) }()
@@ -355,6 +367,9 @@ nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProto
       try { if let v = _storage._contentIdentifier {
         try visitor.visitSingularStringField(value: v, fieldNumber: 44)
       } }()
+      try { if let v = _storage._mediaType {
+        try visitor.visitSingularInt32Field(value: v, fieldNumber: 64)
+      } }()
       try { if let v = _storage._artworkURL {
         try visitor.visitSingularStringField(value: v, fieldNumber: 70)
       } }()
@@ -389,6 +404,7 @@ nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProto
         if _storage._elapsedTime != rhs_storage._elapsedTime {return false}
         if _storage._playbackRate != rhs_storage._playbackRate {return false}
         if _storage._contentIdentifier != rhs_storage._contentIdentifier {return false}
+        if _storage._mediaType != rhs_storage._mediaType {return false}
         if _storage._artworkURL != rhs_storage._artworkURL {return false}
         if _storage._elapsedTimeTimestamp != rhs_storage._elapsedTimeTimestamp {return false}
         if _storage._artworkIdentifier != rhs_storage._artworkIdentifier {return false}

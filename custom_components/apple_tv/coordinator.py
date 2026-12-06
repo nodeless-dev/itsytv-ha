@@ -48,6 +48,24 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def connected(self) -> bool:
         return bool(self.data and self._is_connected(self.data))
 
+    @property
+    def activity(self) -> str | None:
+        data = self.data or {}
+        power = data.get("power")
+        if not self.enabled or power == "asleep":
+            return "idle"
+        if not self.connected:
+            return None
+        if data.get("active_app") == "com.apple.PineBoard":
+            return "home"
+        if data.get("playing"):
+            return "media"
+        if data.get("active_app"):
+            return "app"
+        if data.get("mrp") or power == "awake":
+            return "idle"
+        return None
+
     def _is_connected(self, state: dict[str, Any]) -> bool:
         return bool(state.get("mrp")) if self.native.homepod else state.get("companion") == "connected"
 

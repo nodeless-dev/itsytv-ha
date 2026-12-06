@@ -14,6 +14,8 @@ AirPlay metadata varies by sending device and app. ItsyTV displays the title, ar
 
 Media streaming from Home Assistant, shuffle and repeat are outside the integration’s scope.
 
+The Apple TV provides an Activity sensor and an `activity` media player attribute for dashboards and automations. Its values are `idle` (no reported activity), `home` (tvOS reports the Home Screen), `app` (tvOS reports a media app without active playback), and `media` (playing or paused). The attribute is absent when activity is unknown. A foreground app that does not report media information may appear as `idle`.
+
 ## Install or update
 
 ItsyTV replaces the built-in `apple_tv` integration. Back up Home Assistant before switching and keep existing device entries to retain entity IDs and compatible pairings.
@@ -27,7 +29,7 @@ For manual installation, extract the contents of `apple_tv.zip` into `custom_com
 ## Pairing and troubleshooting
 
 - New Apple TV entries use Companion and AirPlay pairing. If controls work but playback information is missing, use **Reconfigure** on the existing entry to renew AirPlay pairing. If Home Assistant asks for **Re-authentication**, follow the pairing instructions for the device.
-- The Apple TV keyboard-focus sensor is on when a text field is focused. The media player entity reports playback state.
+- The remote switch reports Apple TV power and sends wake or standby commands. The keyboard-focus sensor is a diagnostic entity disabled by default for new entities.
 - When reporting an issue, include the Home Assistant and ItsyTV versions, the device model and software version, the steps to reproduce the issue and relevant log entries. Remove credentials and pairing codes before sharing logs.
 - To return to the built-in integration, use the backup taken before switching. For a manual installation, remove the custom component directory and restart Home Assistant.
 

@@ -20,6 +20,7 @@ public final class MRPManager {
     /// Preferred skip intervals per command, as reported by the active app.
     public var preferredSkipIntervals: [MediaCommand: Double] = [:]
     public var activeAppBundleID: String?
+    public private(set) var activeAppName: String?
     public var onDisconnect: ((Error?) -> Void)?
     public var onStandby: (() -> Void)?
     public var onReady: (() -> Void)?
@@ -63,6 +64,8 @@ public final class MRPManager {
     private var activePlayer: Player?
     private var activeClient: String?
     private var hasActiveSelection = false
+    private var hasSelectedPlayer = false
+    private var clientNames: [String: String] = [:]
     private var requestedArtwork: String?
     private var artworkRequestPending = false
     public private(set) var homePodOutputs: [String] = []
@@ -118,6 +121,8 @@ public final class MRPManager {
         activePlayer = nil
         activeClient = nil
         hasActiveSelection = false
+        hasSelectedPlayer = false
+        clientNames = [:]
         requestedArtwork = nil
         artworkRequestPending = false
         homePodOutputs = []
@@ -125,6 +130,7 @@ public final class MRPManager {
         supportedCommands = []
         preferredSkipIntervals = [:]
         activeAppBundleID = nil
+        activeAppName = nil
     }
 
     // MARK: - Media commands
@@ -339,21 +345,32 @@ public final class MRPManager {
         case .updateContentItemMessage:
             if message.hasMRP_updateContentItemMessage { handleUpdateContentItem(message.MRP_updateContentItemMessage) }
         case .setNowPlayingClientMessage where message.hasMRP_setNowPlayingClientMessage:
-            let client = message.MRP_setNowPlayingClientMessage.client.bundleIdentifier
+            let clientInfo = message.MRP_setNowPlayingClientMessage.client
+            let client = clientInfo.bundleIdentifier
+            rememberClient(clientInfo)
             if !hasActiveSelection || activeClient != client || activePlayer == nil || client.isEmpty {
                 hasActiveSelection = true
+                hasSelectedPlayer = false
                 activeClient = client.isEmpty ? nil : client
                 select(client.isEmpty ? nil : Player(defaultPath(client)))
+            } else {
+                publishPlayback()
             }
         case .setNowPlayingPlayerMessage where message.hasMRP_setNowPlayingPlayerMessage:
-            let path = message.MRP_setNowPlayingPlayerMessage.playerPath
+            var path = message.MRP_setNowPlayingPlayerMessage.playerPath
             hasActiveSelection = true
+            hasSelectedPlayer = path.hasPlayer
+            if !path.hasClient, path.hasPlayer, let activeClient {
+                path.client.bundleIdentifier = activeClient
+            }
+            rememberClient(path.client)
             activeClient = path.client.bundleIdentifier.isEmpty ? nil : path.client.bundleIdentifier
             select(activeClient == nil ? nil : Player(path))
         case .removeClientMessage where message.hasMRP_removeClientMessage:
             let client = message.MRP_removeClientMessage.client.bundleIdentifier
             players = players.filter { $0.key.client != client }
-            if activePlayer?.client == client {
+            clientNames.removeValue(forKey: client)
+            if activeClient == client || activePlayer?.client == client {
                 hasActiveSelection = true
                 activeClient = nil
                 select(nil)
@@ -363,6 +380,7 @@ public final class MRPManager {
             players.removeValue(forKey: key)
             if activePlayer == key {
                 hasActiveSelection = true
+                hasSelectedPlayer = true
                 select(nil)
             }
         default:
@@ -472,7 +490,10 @@ public final class MRPManager {
         }
         var playback = players[key] ?? Playback()
         let previousTitle = playback.title
-        if incoming.hasPlayerPath { playback.path = incoming.playerPath }
+        if incoming.hasPlayerPath {
+            playback.path = incoming.playerPath
+            rememberClient(incoming.playerPath.client)
+        }
         if incoming.hasSupportedCommands { playback.commands = incoming.supportedCommands.supportedCommands }
         if incoming.hasNowPlayingInfo {
             let info = incoming.nowPlayingInfo
@@ -532,6 +553,10 @@ public final class MRPManager {
             select(key)
         } else if activePlayer == key {
             publishPlayback()
+        } else if !hasSelectedPlayer, activeClient == key.client,
+                  (playback.state == .playing || playback.path.player.isDefaultPlayer),
+                  players[activePlayer ?? key]?.state != .playing {
+            select(key)
         }
     }
 
@@ -564,7 +589,6 @@ public final class MRPManager {
         request.artworkHeight = 600
         request.returnContentItemAssetsInUserCompletion = true
         if let playback, playback.path.hasClient { request.playerPath = playback.path }
-        if let item = playback?.item, item.hasIdentifier { request.contentItemIdentifiers = [item.identifier] }
 
         var msg = MRP_ProtocolMessage()
         msg.type = .playbackQueueRequestMessage
@@ -575,26 +599,9 @@ public final class MRPManager {
             self.artworkRequestPending = false
             guard let response else { self.publishPlayback(); return }
             if let key {
-                let state = response.MRP_setStateMessage
-                if self.activePlayer == key, var current = self.players[key], let playback,
-                   current.state != .stopped, current.title == playback.title,
-                   current.item?.identifier == playback.item?.identifier,
-                   !state.hasPlayerPath || Player(state.playerPath) == key {
-                    let queue = state.hasPlaybackQueue ? state.playbackQueue : response.MRP_playbackQueueMessage
-                    let items = queue.contentItems
-                    let received = items.first { item in
-                        if let existing = current.item, existing.hasIdentifier {
-                            return item.hasIdentifier && item.identifier == existing.identifier
-                                && (!item.metadata.hasTitle || item.metadata.title == current.title)
-                        }
-                        return !current.title.isEmpty && item.metadata.title == current.title
-                    }
-                    if let received, let bytes = try? received.serializedBytes() as [UInt8] {
-                        var item = current.item ?? MRP_ContentItem()
-                        try? item.merge(serializedBytes: bytes)
-                        current.item = item
-                        self.players[key] = current
-                    }
+                if self.activePlayer == key, let playback {
+                    self.mergeMetadataReply(response, expectedTitle: playback.title,
+                                            expectedItemIdentifier: playback.item?.identifier)
                 }
             } else if self.activePlayer == nil, !self.hasActiveSelection, response.hasMRP_setStateMessage {
                 self.handleSetState(response)
@@ -603,9 +610,72 @@ public final class MRPManager {
         }
     }
 
+    /// Enrich the item that was active when the identified queue request was sent.
+    func mergeMetadataReply(_ response: MRP_ProtocolMessage, expectedTitle: String, expectedItemIdentifier: String?) {
+        guard let key = activePlayer, var current = players[key], current.state != .stopped,
+              current.state != .interrupted, current.title == expectedTitle,
+              current.item?.identifier == expectedItemIdentifier else { return }
+        let state = response.MRP_setStateMessage
+        guard !state.hasPlayerPath || Player(state.playerPath) == key else { return }
+        var item = current.item ?? MRP_ContentItem()
+        let info = state.nowPlayingInfo
+        guard expectedTitle.isEmpty || !info.hasTitle || info.title.isEmpty || info.title == expectedTitle else { return }
+
+        let queue = state.hasPlaybackQueue ? state.playbackQueue : response.MRP_playbackQueueMessage
+        let items = queue.contentItems
+        let received = items.first { candidate in
+            if !expectedTitle.isEmpty && candidate.metadata.hasTitle && !candidate.metadata.title.isEmpty
+                && candidate.metadata.title != expectedTitle { return false }
+            if let expectedItemIdentifier, !expectedItemIdentifier.isEmpty, candidate.hasIdentifier {
+                return candidate.identifier == expectedItemIdentifier
+            }
+            if !expectedTitle.isEmpty && candidate.metadata.title == expectedTitle { return true }
+            return items.count == 1 && (!queue.hasLocation || queue.location == current.location)
+        }
+        if items.isEmpty || received != nil || (!expectedTitle.isEmpty && info.title == expectedTitle) {
+            if expectedTitle.isEmpty && info.hasTitle { current.info.title = info.title }
+            if current.info.artist.isEmpty && info.hasArtist { current.info.artist = info.artist }
+            if current.info.album.isEmpty && info.hasAlbum { current.info.album = info.album }
+            if !current.info.hasIsMusicApp && info.hasIsMusicApp { current.info.isMusicApp = info.isMusicApp }
+        }
+        if let received {
+            let metadata = received.metadata
+            if expectedTitle.isEmpty && metadata.hasTitle { item.metadata.title = metadata.title }
+            if item.metadata.trackArtistName.isEmpty && metadata.hasTrackArtistName {
+                item.metadata.trackArtistName = metadata.trackArtistName
+            }
+            if item.metadata.albumArtistName.isEmpty && metadata.hasAlbumArtistName {
+                item.metadata.albumArtistName = metadata.albumArtistName
+            }
+            if item.metadata.albumName.isEmpty && metadata.hasAlbumName { item.metadata.albumName = metadata.albumName }
+            if !item.metadata.hasMediaType && metadata.hasMediaType { item.metadata.mediaType = metadata.mediaType }
+            if item.metadata.artworkURL.isEmpty && metadata.hasArtworkURL { item.metadata.artworkURL = metadata.artworkURL }
+            if item.metadata.artworkIdentifier.isEmpty && metadata.hasArtworkIdentifier {
+                item.metadata.artworkIdentifier = metadata.artworkIdentifier
+            }
+            if item.artworkData.isEmpty && received.hasArtworkData { item.artworkData = received.artworkData }
+        }
+        if item.artworkData.isEmpty && response.hasMRP_setArtworkMessage {
+            item.artworkData = response.MRP_setArtworkMessage.jpegData
+        }
+        if current.item != nil || received != nil || item.hasArtworkData {
+            if !item.hasIdentifier, let expectedItemIdentifier { item.identifier = expectedItemIdentifier }
+            current.item = item
+        }
+        players[key] = current
+        publishPlayback()
+    }
+
+    private func rememberClient(_ client: MRP_NowPlayingClient) {
+        if !client.bundleIdentifier.isEmpty && !client.displayName.isEmpty {
+            clientNames[client.bundleIdentifier] = client.displayName
+        }
+    }
+
     private func publishPlayback() {
         let playback = activePlayer.flatMap { players[$0] }
-        activeAppBundleID = activePlayer.map(\.client).flatMap { $0.isEmpty ? nil : $0 }
+        activeAppBundleID = activeClient ?? activePlayer.map(\.client).flatMap { $0.isEmpty ? nil : $0 }
+        activeAppName = activeAppBundleID.flatMap { clientNames[$0] }
         let commands = playback?.commands.filter { (!$0.hasEnabled || $0.enabled) && $0.hasCommand } ?? []
         supportedCommands = Set(commands.compactMap { MediaCommand($0.command) })
         preferredSkipIntervals = [:]
@@ -643,7 +713,8 @@ public final class MRPManager {
             elapsedTime: meta.hasElapsedTime ? meta.elapsedTime : (info.hasElapsedTime ? info.elapsedTime : nil),
             playbackRate: rate,
             timestamp: timestamp.isFinite && timestamp > 0 ? Date(timeIntervalSinceReferenceDate: timestamp) : playback.updatedAt,
-            artworkData: item.flatMap { $0.artworkData.isEmpty ? nil : $0.artworkData }, artworkURL: url
+            artworkData: item.flatMap { $0.artworkData.isEmpty ? nil : $0.artworkData }, artworkURL: url,
+            mediaType: meta.mediaType == 2 ? "video" : (meta.mediaType == 1 || info.isMusicApp ? "music" : nil)
         )
         let artworkRequest = "\(item?.identifier ?? "")|\(playback.title)|\(playback.location)|\(meta.artworkIdentifier)"
         if tunnel != nil, !artworkRequestPending, requestedArtwork != artworkRequest,

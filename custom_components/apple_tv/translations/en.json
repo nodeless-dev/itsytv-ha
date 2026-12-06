@@ -59,6 +59,17 @@
       "keyboard_focused": {
         "name": "Keyboard focus"
       }
+    },
+    "sensor": {
+      "activity": {
+        "name": "Activity",
+        "state": {
+          "idle": "Idle",
+          "home": "Home Screen",
+          "app": "App",
+          "media": "Media"
+        }
+      }
     }
   },
   "services": {

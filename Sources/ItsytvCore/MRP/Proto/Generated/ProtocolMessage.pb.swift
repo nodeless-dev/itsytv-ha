@@ -8,6 +8,11 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
+import Foundation
+#endif
 import SwiftProtobuf
 
 // If the compiler emits an error on this type, it is because this file
@@ -171,6 +176,27 @@ nonisolated struct MRP_NowPlayingPlayerEvent: Sendable {
   fileprivate var _playerPath: MRP_PlayerPath? = nil
 }
 
+nonisolated struct MRP_SetArtworkMessage: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  var jpegData: Data {
+    get {_jpegData ?? Data()}
+    set {_jpegData = newValue}
+  }
+  /// Returns true if `jpegData` has been explicitly set.
+  var hasJpegData: Bool {self._jpegData != nil}
+  /// Clears the value of `jpegData`. Subsequent reads from it will return its default value.
+  mutating func clearJpegData() {self._jpegData = nil}
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+
+  fileprivate var _jpegData: Data? = nil
+}
+
 // MARK: - Extension support defined in ProtocolMessage.proto.
 
 // MARK: - Extension Properties
@@ -210,6 +236,21 @@ nonisolated extension MRP_ProtocolMessage {
   /// Subsequent reads from it will return its default value.
   mutating func clearMRP_setStateMessage() {
     clearExtensionValue(ext: MRP_Extensions_setStateMessage)
+  }
+
+  var MRP_setArtworkMessage: MRP_SetArtworkMessage {
+    get {return getExtensionValue(ext: MRP_Extensions_setArtworkMessage) ?? MRP_SetArtworkMessage()}
+    set {setExtensionValue(ext: MRP_Extensions_setArtworkMessage, value: newValue)}
+  }
+  /// Returns true if extension `MRP_Extensions_setArtworkMessage`
+  /// has been explicitly set.
+  var hasMRP_setArtworkMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_setArtworkMessage)
+  }
+  /// Clears the value of extension `MRP_Extensions_setArtworkMessage`.
+  /// Subsequent reads from it will return its default value.
+  mutating func clearMRP_setArtworkMessage() {
+    clearExtensionValue(ext: MRP_Extensions_setArtworkMessage)
   }
 
   var MRP_deviceInfoMessage: MRP_DeviceInfoMessage {
@@ -373,6 +414,7 @@ nonisolated extension MRP_ProtocolMessage {
 nonisolated let MRP_ProtocolMessage_Extensions: SwiftProtobuf.SimpleExtensionMap = [
   MRP_Extensions_sendCommandMessage,
   MRP_Extensions_setStateMessage,
+  MRP_Extensions_setArtworkMessage,
   MRP_Extensions_deviceInfoMessage,
   MRP_Extensions_clientUpdatesConfigMessage,
   MRP_Extensions_playbackQueueRequestMessage,
@@ -397,6 +439,11 @@ nonisolated let MRP_Extensions_sendCommandMessage = SwiftProtobuf.MessageExtensi
 nonisolated let MRP_Extensions_setStateMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetStateMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 9,
   fieldName: "setStateMessage"
+)
+
+nonisolated let MRP_Extensions_setArtworkMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetArtworkMessage>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 10,
+  fieldName: "setArtworkMessage"
 )
 
 nonisolated let MRP_Extensions_deviceInfoMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_DeviceInfoMessage>, MRP_ProtocolMessage>(
@@ -592,6 +639,40 @@ nonisolated extension MRP_NowPlayingPlayerEvent: SwiftProtobuf.Message, SwiftPro
 
   static func ==(lhs: MRP_NowPlayingPlayerEvent, rhs: MRP_NowPlayingPlayerEvent) -> Bool {
     if lhs._playerPath != rhs._playerPath {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension MRP_SetArtworkMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = "SetArtworkMessage"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}jpegData\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularBytesField(value: &self._jpegData) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._jpegData {
+      try visitor.visitSingularBytesField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: MRP_SetArtworkMessage, rhs: MRP_SetArtworkMessage) -> Bool {
+    if lhs._jpegData != rhs._jpegData {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

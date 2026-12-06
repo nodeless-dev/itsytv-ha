@@ -56,6 +56,8 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
             return None
         if playing := self._playing:
             return MediaPlayerState.PLAYING if playing["playing"] else MediaPlayerState.PAUSED
+        if not self.coordinator.native.homepod and self.app_id:
+            return MediaPlayerState.ON
         if self.coordinator.data.get("mrp"):
             return MediaPlayerState.IDLE
         return MediaPlayerState.ON if self.coordinator.data.get("power") == "awake" else None
@@ -82,6 +84,16 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
     @property
     def media_title(self) -> str | None:
         return self._playing.get("title")
+
+    @property
+    def media_content_type(self) -> MediaType | None:
+        if self._playing.get("content_type") == "video":
+            return MediaType.VIDEO
+        if self._playing.get("content_type") == "music" or (
+            self.coordinator.native.homepod and (self.media_artist or self.media_album_name)
+        ):
+            return MediaType.MUSIC
+        return None
 
     @property
     def media_artist(self) -> str | None:
@@ -149,6 +161,8 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
             key: value for key in ("audio_outputs", "playback_source")
             if (value := self.coordinator.data.get(key))
         }
+        if not self.coordinator.native.homepod and (activity := self.coordinator.activity):
+            attributes["activity"] = activity
         return attributes or None
 
     @property
@@ -173,7 +187,7 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
 
     @property
     def app_name(self) -> str | None:
-        return self.source
+        return self.source or self.coordinator.data.get("active_app_name")
 
     @property
     def source(self) -> str | None:
@@ -278,4 +292,6 @@ def _artwork_type(artwork: bytes | None) -> str | None:
             return "image/png"
         if artwork.startswith(b"\xff\xd8\xff"):
             return "image/jpeg"
+        if artwork.startswith(b"RIFF") and artwork[8:12] == b"WEBP":
+            return "image/webp"
     return None

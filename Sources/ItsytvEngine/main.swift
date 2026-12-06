@@ -304,6 +304,7 @@ private final class Engine {
         state["volume"] = manager?.volume
         state["os_version"] = manager?.osVersion
         state["active_app"] = mrp.activeAppBundleID
+        state["active_app_name"] = mrp.activeAppName
         if isAirPlaySource {
             state["playback_source"] = "AirPlay"
         }
@@ -316,6 +317,7 @@ private final class Engine {
             playback["title"] = playing.title
             playback["artist"] = playing.artist
             playback["album"] = playing.album
+            playback["content_type"] = playing.mediaType
             if let artwork = playing.artworkData, artwork.count <= 2 * 1024 * 1024 {
                 playback["artwork"] = String(artwork.hashValue)
             } else if let url = playing.artworkURL {

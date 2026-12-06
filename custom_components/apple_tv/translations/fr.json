@@ -59,6 +59,17 @@
       "keyboard_focused": {
         "name": "Focus clavier"
       }
+    },
+    "sensor": {
+      "activity": {
+        "name": "Activité",
+        "state": {
+          "idle": "Inactif",
+          "home": "Accueil",
+          "app": "Application",
+          "media": "Média"
+        }
+      }
     }
   },
   "services": {

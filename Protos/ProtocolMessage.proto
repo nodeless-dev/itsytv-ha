@@ -60,6 +60,7 @@ message ProtocolMessage {
 extend ProtocolMessage {
     optional SendCommandMessage sendCommandMessage = 6;
     optional SetStateMessage setStateMessage = 9;
+    optional SetArtworkMessage setArtworkMessage = 10;
     optional DeviceInfoMessage deviceInfoMessage = 20;
     optional ClientUpdatesConfigMessage clientUpdatesConfigMessage = 21;
     optional PlaybackQueueRequestMessage playbackQueueRequestMessage = 37;
@@ -78,4 +79,8 @@ message NowPlayingClientEvent {
 
 message NowPlayingPlayerEvent {
     optional PlayerPath playerPath = 1;
+}
+
+message SetArtworkMessage {
+    optional bytes jpegData = 1;
 }

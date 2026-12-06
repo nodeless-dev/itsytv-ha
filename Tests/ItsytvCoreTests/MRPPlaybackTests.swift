@@ -79,6 +79,81 @@ final class MRPPlaybackTests: XCTestCase {
         XCTAssertNil(manager.nowPlaying)
     }
 
+    func testQueueReplyEnrichesCurrentItemWithoutResettingPlayback() {
+        let manager = MRPManager()
+        let airplay = path("com.apple.tvairplayd")
+        select(airplay, on: manager)
+        var state = MRP_SetStateMessage()
+        state.playerPath = airplay
+        state.playbackState = .playing
+        var item = MRP_ContentItem()
+        item.identifier = "track"
+        item.metadata.title = "Track"
+        item.metadata.duration = 222
+        item.metadata.elapsedTime = 13
+        state.playbackQueue.location = 4
+        state.playbackQueue.contentItems = [item]
+        send(state, to: manager)
+
+        var reply = MRP_ProtocolMessage()
+        reply.type = .setStateMessage
+        reply.MRP_setStateMessage.nowPlayingInfo.artist = "Artist"
+        reply.MRP_setStateMessage.nowPlayingInfo.album = "Album"
+        var enriched = MRP_ContentItem()
+        enriched.metadata.mediaType = 1
+        enriched.metadata.elapsedTime = 0
+        enriched.artworkData = Data([1, 2, 3])
+        reply.MRP_setStateMessage.playbackQueue.location = 4
+        reply.MRP_setStateMessage.playbackQueue.contentItems = [enriched]
+        manager.mergeMetadataReply(reply, expectedTitle: "Track", expectedItemIdentifier: "track")
+        XCTAssertEqual(manager.nowPlaying?.artist, "Artist")
+        XCTAssertEqual(manager.nowPlaying?.album, "Album")
+        XCTAssertEqual(manager.nowPlaying?.artworkData, enriched.artworkData)
+        XCTAssertEqual(manager.nowPlaying?.mediaType, "music")
+        XCTAssertEqual(manager.nowPlaying?.elapsedTime, 13)
+
+        item.identifier = "next"
+        item.metadata.title = "Next"
+        state.playbackQueue.contentItems = [item]
+        send(state, to: manager)
+        manager.mergeMetadataReply(reply, expectedTitle: "Track", expectedItemIdentifier: "track")
+        XCTAssertNil(manager.nowPlaying?.artworkData)
+        XCTAssertNil(manager.nowPlaying?.artist)
+
+        var artwork = MRP_ProtocolMessage()
+        artwork.type = .setArtworkMessage
+        artwork.MRP_setArtworkMessage.jpegData = Data([4, 5, 6])
+        manager.mergeMetadataReply(artwork, expectedTitle: "Next", expectedItemIdentifier: "next")
+        XCTAssertEqual(manager.nowPlaying?.artworkData, artwork.MRP_setArtworkMessage.jpegData)
+    }
+
+    func testActiveClientWithoutPlaybackKeepsNameAndAcceptsItsCustomPlayer() {
+        let manager = MRPManager()
+        let active = path("org.example.television", player: "LivePlayer")
+        var message = MRP_ProtocolMessage()
+        message.type = .setNowPlayingClientMessage
+        message.MRP_setNowPlayingClientMessage.client.bundleIdentifier = active.client.bundleIdentifier
+        message.MRP_setNowPlayingClientMessage.client.displayName = "Example TV"
+        manager.handleMessage(message)
+        XCTAssertEqual(manager.activeAppBundleID, active.client.bundleIdentifier)
+        XCTAssertEqual(manager.activeAppName, "Example TV")
+        XCTAssertNil(manager.nowPlaying)
+
+        var state = MRP_SetStateMessage()
+        state.playerPath = active
+        state.playbackState = .playing
+        state.nowPlayingInfo.title = "Live"
+        send(state, to: manager)
+        XCTAssertEqual(manager.nowPlaying?.title, "Live")
+
+        state = MRP_SetStateMessage()
+        state.playerPath = active
+        state.playbackState = .stopped
+        send(state, to: manager)
+        XCTAssertNil(manager.nowPlaying)
+        XCTAssertEqual(manager.activeAppName, "Example TV")
+    }
+
     func testBackgroundPlayerCannotReplaceAirPlayAndStopClearsMetadata() {
         let manager = MRPManager()
         let airplay = path("airplay")
