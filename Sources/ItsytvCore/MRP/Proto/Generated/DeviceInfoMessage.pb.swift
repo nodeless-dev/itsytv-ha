@@ -8,7 +8,11 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
+#if canImport(FoundationEssentials)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 import SwiftProtobuf
 
 // If the compiler emits an error on this type, it is because this file
@@ -16,204 +20,237 @@ import SwiftProtobuf
 // incompatible with the version of SwiftProtobuf to which you are linking.
 // Please ensure that you are building against the same version of the API
 // that was used to generate this file.
-fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
+fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
   struct _2: SwiftProtobuf.ProtobufAPIVersion_2 {}
   typealias Version = _2
 }
 
-struct MRP_DeviceInfoMessage: @unchecked Sendable {
+nonisolated struct MRP_DeviceInfoMessage: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   var uniqueIdentifier: String {
-    get {return _storage._uniqueIdentifier ?? String()}
+    get {_storage._uniqueIdentifier ?? String()}
     set {_uniqueStorage()._uniqueIdentifier = newValue}
   }
   /// Returns true if `uniqueIdentifier` has been explicitly set.
-  var hasUniqueIdentifier: Bool {return _storage._uniqueIdentifier != nil}
+  var hasUniqueIdentifier: Bool {_storage._uniqueIdentifier != nil}
   /// Clears the value of `uniqueIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearUniqueIdentifier() {_uniqueStorage()._uniqueIdentifier = nil}
 
   var name: String {
-    get {return _storage._name ?? String()}
+    get {_storage._name ?? String()}
     set {_uniqueStorage()._name = newValue}
   }
   /// Returns true if `name` has been explicitly set.
-  var hasName: Bool {return _storage._name != nil}
+  var hasName: Bool {_storage._name != nil}
   /// Clears the value of `name`. Subsequent reads from it will return its default value.
   mutating func clearName() {_uniqueStorage()._name = nil}
 
   var localizedModelName: String {
-    get {return _storage._localizedModelName ?? String()}
+    get {_storage._localizedModelName ?? String()}
     set {_uniqueStorage()._localizedModelName = newValue}
   }
   /// Returns true if `localizedModelName` has been explicitly set.
-  var hasLocalizedModelName: Bool {return _storage._localizedModelName != nil}
+  var hasLocalizedModelName: Bool {_storage._localizedModelName != nil}
   /// Clears the value of `localizedModelName`. Subsequent reads from it will return its default value.
   mutating func clearLocalizedModelName() {_uniqueStorage()._localizedModelName = nil}
 
   var systemBuildVersion: String {
-    get {return _storage._systemBuildVersion ?? String()}
+    get {_storage._systemBuildVersion ?? String()}
     set {_uniqueStorage()._systemBuildVersion = newValue}
   }
   /// Returns true if `systemBuildVersion` has been explicitly set.
-  var hasSystemBuildVersion: Bool {return _storage._systemBuildVersion != nil}
+  var hasSystemBuildVersion: Bool {_storage._systemBuildVersion != nil}
   /// Clears the value of `systemBuildVersion`. Subsequent reads from it will return its default value.
   mutating func clearSystemBuildVersion() {_uniqueStorage()._systemBuildVersion = nil}
 
   var applicationBundleIdentifier: String {
-    get {return _storage._applicationBundleIdentifier ?? String()}
+    get {_storage._applicationBundleIdentifier ?? String()}
     set {_uniqueStorage()._applicationBundleIdentifier = newValue}
   }
   /// Returns true if `applicationBundleIdentifier` has been explicitly set.
-  var hasApplicationBundleIdentifier: Bool {return _storage._applicationBundleIdentifier != nil}
+  var hasApplicationBundleIdentifier: Bool {_storage._applicationBundleIdentifier != nil}
   /// Clears the value of `applicationBundleIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearApplicationBundleIdentifier() {_uniqueStorage()._applicationBundleIdentifier = nil}
 
   var applicationBundleVersion: String {
-    get {return _storage._applicationBundleVersion ?? String()}
+    get {_storage._applicationBundleVersion ?? String()}
     set {_uniqueStorage()._applicationBundleVersion = newValue}
   }
   /// Returns true if `applicationBundleVersion` has been explicitly set.
-  var hasApplicationBundleVersion: Bool {return _storage._applicationBundleVersion != nil}
+  var hasApplicationBundleVersion: Bool {_storage._applicationBundleVersion != nil}
   /// Clears the value of `applicationBundleVersion`. Subsequent reads from it will return its default value.
   mutating func clearApplicationBundleVersion() {_uniqueStorage()._applicationBundleVersion = nil}
 
   var protocolVersion: Int32 {
-    get {return _storage._protocolVersion ?? 0}
+    get {_storage._protocolVersion ?? 0}
     set {_uniqueStorage()._protocolVersion = newValue}
   }
   /// Returns true if `protocolVersion` has been explicitly set.
-  var hasProtocolVersion: Bool {return _storage._protocolVersion != nil}
+  var hasProtocolVersion: Bool {_storage._protocolVersion != nil}
   /// Clears the value of `protocolVersion`. Subsequent reads from it will return its default value.
   mutating func clearProtocolVersion() {_uniqueStorage()._protocolVersion = nil}
 
   var lastSupportedMessageType: UInt32 {
-    get {return _storage._lastSupportedMessageType ?? 0}
+    get {_storage._lastSupportedMessageType ?? 0}
     set {_uniqueStorage()._lastSupportedMessageType = newValue}
   }
   /// Returns true if `lastSupportedMessageType` has been explicitly set.
-  var hasLastSupportedMessageType: Bool {return _storage._lastSupportedMessageType != nil}
+  var hasLastSupportedMessageType: Bool {_storage._lastSupportedMessageType != nil}
   /// Clears the value of `lastSupportedMessageType`. Subsequent reads from it will return its default value.
   mutating func clearLastSupportedMessageType() {_uniqueStorage()._lastSupportedMessageType = nil}
 
   var supportsSystemPairing: Bool {
-    get {return _storage._supportsSystemPairing ?? false}
+    get {_storage._supportsSystemPairing ?? false}
     set {_uniqueStorage()._supportsSystemPairing = newValue}
   }
   /// Returns true if `supportsSystemPairing` has been explicitly set.
-  var hasSupportsSystemPairing: Bool {return _storage._supportsSystemPairing != nil}
+  var hasSupportsSystemPairing: Bool {_storage._supportsSystemPairing != nil}
   /// Clears the value of `supportsSystemPairing`. Subsequent reads from it will return its default value.
   mutating func clearSupportsSystemPairing() {_uniqueStorage()._supportsSystemPairing = nil}
 
   var allowsPairing: Bool {
-    get {return _storage._allowsPairing ?? false}
+    get {_storage._allowsPairing ?? false}
     set {_uniqueStorage()._allowsPairing = newValue}
   }
   /// Returns true if `allowsPairing` has been explicitly set.
-  var hasAllowsPairing: Bool {return _storage._allowsPairing != nil}
+  var hasAllowsPairing: Bool {_storage._allowsPairing != nil}
   /// Clears the value of `allowsPairing`. Subsequent reads from it will return its default value.
   mutating func clearAllowsPairing() {_uniqueStorage()._allowsPairing = nil}
 
   var connected: Bool {
-    get {return _storage._connected ?? false}
+    get {_storage._connected ?? false}
     set {_uniqueStorage()._connected = newValue}
   }
   /// Returns true if `connected` has been explicitly set.
-  var hasConnected: Bool {return _storage._connected != nil}
+  var hasConnected: Bool {_storage._connected != nil}
   /// Clears the value of `connected`. Subsequent reads from it will return its default value.
   mutating func clearConnected() {_uniqueStorage()._connected = nil}
 
   var systemMediaApplication: String {
-    get {return _storage._systemMediaApplication ?? String()}
+    get {_storage._systemMediaApplication ?? String()}
     set {_uniqueStorage()._systemMediaApplication = newValue}
   }
   /// Returns true if `systemMediaApplication` has been explicitly set.
-  var hasSystemMediaApplication: Bool {return _storage._systemMediaApplication != nil}
+  var hasSystemMediaApplication: Bool {_storage._systemMediaApplication != nil}
   /// Clears the value of `systemMediaApplication`. Subsequent reads from it will return its default value.
   mutating func clearSystemMediaApplication() {_uniqueStorage()._systemMediaApplication = nil}
 
   var supportsAcl: Bool {
-    get {return _storage._supportsAcl ?? false}
+    get {_storage._supportsAcl ?? false}
     set {_uniqueStorage()._supportsAcl = newValue}
   }
   /// Returns true if `supportsAcl` has been explicitly set.
-  var hasSupportsAcl: Bool {return _storage._supportsAcl != nil}
+  var hasSupportsAcl: Bool {_storage._supportsAcl != nil}
   /// Clears the value of `supportsAcl`. Subsequent reads from it will return its default value.
   mutating func clearSupportsAcl() {_uniqueStorage()._supportsAcl = nil}
 
   var supportsSharedQueue: Bool {
-    get {return _storage._supportsSharedQueue ?? false}
+    get {_storage._supportsSharedQueue ?? false}
     set {_uniqueStorage()._supportsSharedQueue = newValue}
   }
   /// Returns true if `supportsSharedQueue` has been explicitly set.
-  var hasSupportsSharedQueue: Bool {return _storage._supportsSharedQueue != nil}
+  var hasSupportsSharedQueue: Bool {_storage._supportsSharedQueue != nil}
   /// Clears the value of `supportsSharedQueue`. Subsequent reads from it will return its default value.
   mutating func clearSupportsSharedQueue() {_uniqueStorage()._supportsSharedQueue = nil}
 
   var supportsExtendedMotion: Bool {
-    get {return _storage._supportsExtendedMotion ?? false}
+    get {_storage._supportsExtendedMotion ?? false}
     set {_uniqueStorage()._supportsExtendedMotion = newValue}
   }
   /// Returns true if `supportsExtendedMotion` has been explicitly set.
-  var hasSupportsExtendedMotion: Bool {return _storage._supportsExtendedMotion != nil}
+  var hasSupportsExtendedMotion: Bool {_storage._supportsExtendedMotion != nil}
   /// Clears the value of `supportsExtendedMotion`. Subsequent reads from it will return its default value.
   mutating func clearSupportsExtendedMotion() {_uniqueStorage()._supportsExtendedMotion = nil}
 
   var bluetoothAddress: Data {
-    get {return _storage._bluetoothAddress ?? Data()}
+    get {_storage._bluetoothAddress ?? Data()}
     set {_uniqueStorage()._bluetoothAddress = newValue}
   }
   /// Returns true if `bluetoothAddress` has been explicitly set.
-  var hasBluetoothAddress: Bool {return _storage._bluetoothAddress != nil}
+  var hasBluetoothAddress: Bool {_storage._bluetoothAddress != nil}
   /// Clears the value of `bluetoothAddress`. Subsequent reads from it will return its default value.
   mutating func clearBluetoothAddress() {_uniqueStorage()._bluetoothAddress = nil}
 
   var sharedQueueVersion: UInt32 {
-    get {return _storage._sharedQueueVersion ?? 0}
+    get {_storage._sharedQueueVersion ?? 0}
     set {_uniqueStorage()._sharedQueueVersion = newValue}
   }
   /// Returns true if `sharedQueueVersion` has been explicitly set.
-  var hasSharedQueueVersion: Bool {return _storage._sharedQueueVersion != nil}
+  var hasSharedQueueVersion: Bool {_storage._sharedQueueVersion != nil}
   /// Clears the value of `sharedQueueVersion`. Subsequent reads from it will return its default value.
   mutating func clearSharedQueueVersion() {_uniqueStorage()._sharedQueueVersion = nil}
 
   var deviceUid: String {
-    get {return _storage._deviceUid ?? String()}
+    get {_storage._deviceUid ?? String()}
     set {_uniqueStorage()._deviceUid = newValue}
   }
   /// Returns true if `deviceUid` has been explicitly set.
-  var hasDeviceUid: Bool {return _storage._deviceUid != nil}
+  var hasDeviceUid: Bool {_storage._deviceUid != nil}
   /// Clears the value of `deviceUid`. Subsequent reads from it will return its default value.
   mutating func clearDeviceUid() {_uniqueStorage()._deviceUid = nil}
 
   var managedConfigDeviceID: String {
-    get {return _storage._managedConfigDeviceID ?? String()}
+    get {_storage._managedConfigDeviceID ?? String()}
     set {_uniqueStorage()._managedConfigDeviceID = newValue}
   }
   /// Returns true if `managedConfigDeviceID` has been explicitly set.
-  var hasManagedConfigDeviceID: Bool {return _storage._managedConfigDeviceID != nil}
+  var hasManagedConfigDeviceID: Bool {_storage._managedConfigDeviceID != nil}
   /// Clears the value of `managedConfigDeviceID`. Subsequent reads from it will return its default value.
   mutating func clearManagedConfigDeviceID() {_uniqueStorage()._managedConfigDeviceID = nil}
 
   var deviceClass: MRP_DeviceClass.Enum {
-    get {return _storage._deviceClass ?? .invalid}
+    get {_storage._deviceClass ?? .invalid}
     set {_uniqueStorage()._deviceClass = newValue}
   }
   /// Returns true if `deviceClass` has been explicitly set.
-  var hasDeviceClass: Bool {return _storage._deviceClass != nil}
+  var hasDeviceClass: Bool {_storage._deviceClass != nil}
   /// Clears the value of `deviceClass`. Subsequent reads from it will return its default value.
   mutating func clearDeviceClass() {_uniqueStorage()._deviceClass = nil}
 
   var logicalDeviceCount: UInt32 {
-    get {return _storage._logicalDeviceCount ?? 0}
+    get {_storage._logicalDeviceCount ?? 0}
     set {_uniqueStorage()._logicalDeviceCount = newValue}
   }
   /// Returns true if `logicalDeviceCount` has been explicitly set.
-  var hasLogicalDeviceCount: Bool {return _storage._logicalDeviceCount != nil}
+  var hasLogicalDeviceCount: Bool {_storage._logicalDeviceCount != nil}
   /// Clears the value of `logicalDeviceCount`. Subsequent reads from it will return its default value.
   mutating func clearLogicalDeviceCount() {_uniqueStorage()._logicalDeviceCount = nil}
+
+  var groupedDevices: [MRP_DeviceInfoMessage] {
+    get {_storage._groupedDevices}
+    set {_uniqueStorage()._groupedDevices = newValue}
+  }
+
+  var isGroupLeader: Bool {
+    get {_storage._isGroupLeader ?? false}
+    set {_uniqueStorage()._isGroupLeader = newValue}
+  }
+  /// Returns true if `isGroupLeader` has been explicitly set.
+  var hasIsGroupLeader: Bool {_storage._isGroupLeader != nil}
+  /// Clears the value of `isGroupLeader`. Subsequent reads from it will return its default value.
+  mutating func clearIsGroupLeader() {_uniqueStorage()._isGroupLeader = nil}
+
+  var airplayReceivers: [String] {
+    get {_storage._airplayReceivers}
+    set {_uniqueStorage()._airplayReceivers = newValue}
+  }
+
+  var modelID: String {
+    get {_storage._modelID ?? String()}
+    set {_uniqueStorage()._modelID = newValue}
+  }
+  /// Returns true if `modelID` has been explicitly set.
+  var hasModelID: Bool {_storage._modelID != nil}
+  /// Clears the value of `modelID`. Subsequent reads from it will return its default value.
+  mutating func clearModelID() {_uniqueStorage()._modelID = nil}
+
+  var clusteredDevices: [MRP_DeviceInfoMessage] {
+    get {_storage._clusteredDevices}
+    set {_uniqueStorage()._clusteredDevices = newValue}
+  }
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -224,9 +261,9 @@ struct MRP_DeviceInfoMessage: @unchecked Sendable {
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
-extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "DeviceInfoMessage"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uniqueIdentifier\0\u{1}name\0\u{1}localizedModelName\0\u{1}systemBuildVersion\0\u{1}applicationBundleIdentifier\0\u{1}applicationBundleVersion\0\u{1}protocolVersion\0\u{1}lastSupportedMessageType\0\u{1}supportsSystemPairing\0\u{1}allowsPairing\0\u{1}connected\0\u{1}systemMediaApplication\0\u{1}supportsACL\0\u{1}supportsSharedQueue\0\u{1}supportsExtendedMotion\0\u{1}bluetoothAddress\0\u{1}sharedQueueVersion\0\u{2}\u{2}deviceUID\0\u{1}managedConfigDeviceID\0\u{1}deviceClass\0\u{1}logicalDeviceCount\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}uniqueIdentifier\0\u{1}name\0\u{1}localizedModelName\0\u{1}systemBuildVersion\0\u{1}applicationBundleIdentifier\0\u{1}applicationBundleVersion\0\u{1}protocolVersion\0\u{1}lastSupportedMessageType\0\u{1}supportsSystemPairing\0\u{1}allowsPairing\0\u{1}connected\0\u{1}systemMediaApplication\0\u{1}supportsACL\0\u{1}supportsSharedQueue\0\u{1}supportsExtendedMotion\0\u{1}bluetoothAddress\0\u{1}sharedQueueVersion\0\u{2}\u{2}deviceUID\0\u{1}managedConfigDeviceID\0\u{1}deviceClass\0\u{1}logicalDeviceCount\0\u{2}\u{6}groupedDevices\0\u{1}isGroupLeader\0\u{2}\u{4}airplayReceivers\0\u{2}\u{6}modelID\0\u{2}\u{5}clusteredDevices\0")
 
   fileprivate class _StorageClass {
     var _uniqueIdentifier: String? = nil
@@ -250,6 +287,11 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     var _managedConfigDeviceID: String? = nil
     var _deviceClass: MRP_DeviceClass.Enum? = nil
     var _logicalDeviceCount: UInt32? = nil
+    var _groupedDevices: [MRP_DeviceInfoMessage] = []
+    var _isGroupLeader: Bool? = nil
+    var _airplayReceivers: [String] = []
+    var _modelID: String? = nil
+    var _clusteredDevices: [MRP_DeviceInfoMessage] = []
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -281,6 +323,11 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
       _managedConfigDeviceID = source._managedConfigDeviceID
       _deviceClass = source._deviceClass
       _logicalDeviceCount = source._logicalDeviceCount
+      _groupedDevices = source._groupedDevices
+      _isGroupLeader = source._isGroupLeader
+      _airplayReceivers = source._airplayReceivers
+      _modelID = source._modelID
+      _clusteredDevices = source._clusteredDevices
     }
   }
 
@@ -294,6 +341,8 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
   public var isInitialized: Bool {
     return withExtendedLifetime(_storage) { (_storage: _StorageClass) in
       if _storage._name == nil {return false}
+      if !SwiftProtobuf.Internal.areAllInitialized(_storage._groupedDevices) {return false}
+      if !SwiftProtobuf.Internal.areAllInitialized(_storage._clusteredDevices) {return false}
       return true
     }
   }
@@ -327,6 +376,11 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
         case 20: try { try decoder.decodeSingularStringField(value: &_storage._managedConfigDeviceID) }()
         case 21: try { try decoder.decodeSingularEnumField(value: &_storage._deviceClass) }()
         case 22: try { try decoder.decodeSingularUInt32Field(value: &_storage._logicalDeviceCount) }()
+        case 28: try { try decoder.decodeRepeatedMessageField(value: &_storage._groupedDevices) }()
+        case 29: try { try decoder.decodeSingularBoolField(value: &_storage._isGroupLeader) }()
+        case 33: try { try decoder.decodeRepeatedStringField(value: &_storage._airplayReceivers) }()
+        case 39: try { try decoder.decodeSingularStringField(value: &_storage._modelID) }()
+        case 44: try { try decoder.decodeRepeatedMessageField(value: &_storage._clusteredDevices) }()
         default: break
         }
       }
@@ -402,6 +456,21 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
       try { if let v = _storage._logicalDeviceCount {
         try visitor.visitSingularUInt32Field(value: v, fieldNumber: 22)
       } }()
+      if !_storage._groupedDevices.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._groupedDevices, fieldNumber: 28)
+      }
+      try { if let v = _storage._isGroupLeader {
+        try visitor.visitSingularBoolField(value: v, fieldNumber: 29)
+      } }()
+      if !_storage._airplayReceivers.isEmpty {
+        try visitor.visitRepeatedStringField(value: _storage._airplayReceivers, fieldNumber: 33)
+      }
+      try { if let v = _storage._modelID {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 39)
+      } }()
+      if !_storage._clusteredDevices.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._clusteredDevices, fieldNumber: 44)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -432,6 +501,11 @@ extension MRP_DeviceInfoMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
         if _storage._managedConfigDeviceID != rhs_storage._managedConfigDeviceID {return false}
         if _storage._deviceClass != rhs_storage._deviceClass {return false}
         if _storage._logicalDeviceCount != rhs_storage._logicalDeviceCount {return false}
+        if _storage._groupedDevices != rhs_storage._groupedDevices {return false}
+        if _storage._isGroupLeader != rhs_storage._isGroupLeader {return false}
+        if _storage._airplayReceivers != rhs_storage._airplayReceivers {return false}
+        if _storage._modelID != rhs_storage._modelID {return false}
+        if _storage._clusteredDevices != rhs_storage._clusteredDevices {return false}
         return true
       }
       if !storagesAreEqual {return false}

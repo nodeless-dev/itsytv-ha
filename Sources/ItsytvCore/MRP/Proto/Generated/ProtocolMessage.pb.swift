@@ -15,73 +15,73 @@ import SwiftProtobuf
 // incompatible with the version of SwiftProtobuf to which you are linking.
 // Please ensure that you are building against the same version of the API
 // that was used to generate this file.
-fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
+fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
   struct _2: SwiftProtobuf.ProtobufAPIVersion_2 {}
   typealias Version = _2
 }
 
-struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
+nonisolated struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   var type: MRP_ProtocolMessage.TypeEnum {
-    get {return _type ?? .unknownMessage}
+    get {_type ?? .unknownMessage}
     set {_type = newValue}
   }
   /// Returns true if `type` has been explicitly set.
-  var hasType: Bool {return self._type != nil}
+  var hasType: Bool {self._type != nil}
   /// Clears the value of `type`. Subsequent reads from it will return its default value.
   mutating func clearType() {self._type = nil}
 
   var identifier: String {
-    get {return _identifier ?? String()}
+    get {_identifier ?? String()}
     set {_identifier = newValue}
   }
   /// Returns true if `identifier` has been explicitly set.
-  var hasIdentifier: Bool {return self._identifier != nil}
+  var hasIdentifier: Bool {self._identifier != nil}
   /// Clears the value of `identifier`. Subsequent reads from it will return its default value.
   mutating func clearIdentifier() {self._identifier = nil}
 
   var authenticationToken: String {
-    get {return _authenticationToken ?? String()}
+    get {_authenticationToken ?? String()}
     set {_authenticationToken = newValue}
   }
   /// Returns true if `authenticationToken` has been explicitly set.
-  var hasAuthenticationToken: Bool {return self._authenticationToken != nil}
+  var hasAuthenticationToken: Bool {self._authenticationToken != nil}
   /// Clears the value of `authenticationToken`. Subsequent reads from it will return its default value.
   mutating func clearAuthenticationToken() {self._authenticationToken = nil}
 
   var errorCode: UInt32 {
-    get {return _errorCode ?? 0}
+    get {_errorCode ?? 0}
     set {_errorCode = newValue}
   }
   /// Returns true if `errorCode` has been explicitly set.
-  var hasErrorCode: Bool {return self._errorCode != nil}
+  var hasErrorCode: Bool {self._errorCode != nil}
   /// Clears the value of `errorCode`. Subsequent reads from it will return its default value.
   mutating func clearErrorCode() {self._errorCode = nil}
 
   var timestamp: UInt64 {
-    get {return _timestamp ?? 0}
+    get {_timestamp ?? 0}
     set {_timestamp = newValue}
   }
   /// Returns true if `timestamp` has been explicitly set.
-  var hasTimestamp: Bool {return self._timestamp != nil}
+  var hasTimestamp: Bool {self._timestamp != nil}
   /// Clears the value of `timestamp`. Subsequent reads from it will return its default value.
   mutating func clearTimestamp() {self._timestamp = nil}
 
   var uniqueIdentifier: String {
-    get {return _uniqueIdentifier ?? String()}
+    get {_uniqueIdentifier ?? String()}
     set {_uniqueIdentifier = newValue}
   }
   /// Returns true if `uniqueIdentifier` has been explicitly set.
-  var hasUniqueIdentifier: Bool {return self._uniqueIdentifier != nil}
+  var hasUniqueIdentifier: Bool {self._uniqueIdentifier != nil}
   /// Clears the value of `uniqueIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearUniqueIdentifier() {self._uniqueIdentifier = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
-  enum TypeEnum: Int, SwiftProtobuf.Enum, Swift.CaseIterable {
+  nonisolated enum TypeEnum: Int, SwiftProtobuf.Enum, Swift.CaseIterable {
     case unknownMessage = 0
     case sendCommandMessage = 1
     case sendCommandResultMessage = 2
@@ -96,6 +96,7 @@ struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
     case playbackQueueRequestMessage = 32
     case transactionMessage = 33
     case cryptoPairingMessage = 34
+    case deviceInfoUpdateMessage = 37
     case setConnectionStateMessage = 38
     case sendButtonEventMessage = 39
     case wakeDeviceMessage = 41
@@ -106,6 +107,8 @@ struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
     case getVolumeResultMessage = 50
     case setVolumeMessage = 51
     case volumeDidChangeMessage = 52
+    case removeClientMessage = 53
+    case removePlayerMessage = 54
     case updateContentItemMessage = 56
     case updatePlayerMessage = 58
 
@@ -126,6 +129,48 @@ struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
   fileprivate var _uniqueIdentifier: String? = nil
 }
 
+nonisolated struct MRP_NowPlayingClientEvent: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  var client: MRP_NowPlayingClient {
+    get {_client ?? MRP_NowPlayingClient()}
+    set {_client = newValue}
+  }
+  /// Returns true if `client` has been explicitly set.
+  var hasClient: Bool {self._client != nil}
+  /// Clears the value of `client`. Subsequent reads from it will return its default value.
+  mutating func clearClient() {self._client = nil}
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+
+  fileprivate var _client: MRP_NowPlayingClient? = nil
+}
+
+nonisolated struct MRP_NowPlayingPlayerEvent: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  var playerPath: MRP_PlayerPath {
+    get {_playerPath ?? MRP_PlayerPath()}
+    set {_playerPath = newValue}
+  }
+  /// Returns true if `playerPath` has been explicitly set.
+  var hasPlayerPath: Bool {self._playerPath != nil}
+  /// Clears the value of `playerPath`. Subsequent reads from it will return its default value.
+  mutating func clearPlayerPath() {self._playerPath = nil}
+
+  var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  init() {}
+
+  fileprivate var _playerPath: MRP_PlayerPath? = nil
+}
+
 // MARK: - Extension support defined in ProtocolMessage.proto.
 
 // MARK: - Extension Properties
@@ -135,7 +180,7 @@ struct MRP_ProtocolMessage: SwiftProtobuf.ExtensibleMessage, Sendable {
 // declaration. To avoid naming collisions, the names are prefixed with the name of
 // the scope where the extend directive occurs.
 
-extension MRP_ProtocolMessage {
+nonisolated extension MRP_ProtocolMessage {
 
   var MRP_sendCommandMessage: MRP_SendCommandMessage {
     get {return getExtensionValue(ext: MRP_Extensions_sendCommandMessage) ?? MRP_SendCommandMessage()}
@@ -257,19 +302,64 @@ extension MRP_ProtocolMessage {
     clearExtensionValue(ext: MRP_Extensions_setConnectionStateMessage)
   }
 
-  var MRP_updateContentItemMessage: MRP_UpdateContentItemMessage {
-    get {return getExtensionValue(ext: MRP_Extensions_updateContentItemMessage) ?? MRP_UpdateContentItemMessage()}
-    set {setExtensionValue(ext: MRP_Extensions_updateContentItemMessage, value: newValue)}
+  var MRP_setNowPlayingClientMessage: MRP_NowPlayingClientEvent {
+    get {return getExtensionValue(ext: MRP_Extensions_setNowPlayingClientMessage) ?? MRP_NowPlayingClientEvent()}
+    set {setExtensionValue(ext: MRP_Extensions_setNowPlayingClientMessage, value: newValue)}
   }
-  /// Returns true if extension `MRP_Extensions_updateContentItemMessage`
+  /// Returns true if extension `MRP_Extensions_setNowPlayingClientMessage`
   /// has been explicitly set.
-  var hasMRP_updateContentItemMessage: Bool {
-    return hasExtensionValue(ext: MRP_Extensions_updateContentItemMessage)
+  var hasMRP_setNowPlayingClientMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_setNowPlayingClientMessage)
   }
-  /// Clears the value of extension `MRP_Extensions_updateContentItemMessage`.
+  /// Clears the value of extension `MRP_Extensions_setNowPlayingClientMessage`.
   /// Subsequent reads from it will return its default value.
-  mutating func clearMRP_updateContentItemMessage() {
-    clearExtensionValue(ext: MRP_Extensions_updateContentItemMessage)
+  mutating func clearMRP_setNowPlayingClientMessage() {
+    clearExtensionValue(ext: MRP_Extensions_setNowPlayingClientMessage)
+  }
+
+  var MRP_setNowPlayingPlayerMessage: MRP_NowPlayingPlayerEvent {
+    get {return getExtensionValue(ext: MRP_Extensions_setNowPlayingPlayerMessage) ?? MRP_NowPlayingPlayerEvent()}
+    set {setExtensionValue(ext: MRP_Extensions_setNowPlayingPlayerMessage, value: newValue)}
+  }
+  /// Returns true if extension `MRP_Extensions_setNowPlayingPlayerMessage`
+  /// has been explicitly set.
+  var hasMRP_setNowPlayingPlayerMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_setNowPlayingPlayerMessage)
+  }
+  /// Clears the value of extension `MRP_Extensions_setNowPlayingPlayerMessage`.
+  /// Subsequent reads from it will return its default value.
+  mutating func clearMRP_setNowPlayingPlayerMessage() {
+    clearExtensionValue(ext: MRP_Extensions_setNowPlayingPlayerMessage)
+  }
+
+  var MRP_removeClientMessage: MRP_NowPlayingClientEvent {
+    get {return getExtensionValue(ext: MRP_Extensions_removeClientMessage) ?? MRP_NowPlayingClientEvent()}
+    set {setExtensionValue(ext: MRP_Extensions_removeClientMessage, value: newValue)}
+  }
+  /// Returns true if extension `MRP_Extensions_removeClientMessage`
+  /// has been explicitly set.
+  var hasMRP_removeClientMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_removeClientMessage)
+  }
+  /// Clears the value of extension `MRP_Extensions_removeClientMessage`.
+  /// Subsequent reads from it will return its default value.
+  mutating func clearMRP_removeClientMessage() {
+    clearExtensionValue(ext: MRP_Extensions_removeClientMessage)
+  }
+
+  var MRP_removePlayerMessage: MRP_NowPlayingPlayerEvent {
+    get {return getExtensionValue(ext: MRP_Extensions_removePlayerMessage) ?? MRP_NowPlayingPlayerEvent()}
+    set {setExtensionValue(ext: MRP_Extensions_removePlayerMessage, value: newValue)}
+  }
+  /// Returns true if extension `MRP_Extensions_removePlayerMessage`
+  /// has been explicitly set.
+  var hasMRP_removePlayerMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_removePlayerMessage)
+  }
+  /// Clears the value of extension `MRP_Extensions_removePlayerMessage`.
+  /// Subsequent reads from it will return its default value.
+  mutating func clearMRP_removePlayerMessage() {
+    clearExtensionValue(ext: MRP_Extensions_removePlayerMessage)
   }
 
 }
@@ -280,7 +370,7 @@ extension MRP_ProtocolMessage {
 /// this .proto file. It can be used any place an `SwiftProtobuf.ExtensionMap` is needed
 /// in parsing, or it can be combined with other `SwiftProtobuf.SimpleExtensionMap`s to create
 /// a larger `SwiftProtobuf.SimpleExtensionMap`.
-let MRP_ProtocolMessage_Extensions: SwiftProtobuf.SimpleExtensionMap = [
+nonisolated let MRP_ProtocolMessage_Extensions: SwiftProtobuf.SimpleExtensionMap = [
   MRP_Extensions_sendCommandMessage,
   MRP_Extensions_setStateMessage,
   MRP_Extensions_deviceInfoMessage,
@@ -288,64 +378,80 @@ let MRP_ProtocolMessage_Extensions: SwiftProtobuf.SimpleExtensionMap = [
   MRP_Extensions_playbackQueueRequestMessage,
   MRP_Extensions_playbackQueueMessage,
   MRP_Extensions_cryptoPairingMessage,
-  MRP_Extensions_sendHIDEventMessage,
   MRP_Extensions_setConnectionStateMessage,
-  MRP_Extensions_updateContentItemMessage,
-  MRP_Extensions_setVolumeMessage
+  MRP_Extensions_setNowPlayingClientMessage,
+  MRP_Extensions_setNowPlayingPlayerMessage,
+  MRP_Extensions_removeClientMessage,
+  MRP_Extensions_removePlayerMessage
 ]
 
 // Extension Objects - The only reason these might be needed is when manually
 // constructing a `SimpleExtensionMap`, otherwise, use the above _Extension Properties_
 // accessors for the extension fields on the messages directly.
 
-let MRP_Extensions_sendCommandMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SendCommandMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_sendCommandMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SendCommandMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 6,
   fieldName: "sendCommandMessage"
 )
 
-let MRP_Extensions_setStateMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetStateMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_setStateMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetStateMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 9,
   fieldName: "setStateMessage"
 )
 
-let MRP_Extensions_deviceInfoMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_DeviceInfoMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_deviceInfoMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_DeviceInfoMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 20,
   fieldName: "deviceInfoMessage"
 )
 
-let MRP_Extensions_clientUpdatesConfigMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_ClientUpdatesConfigMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_clientUpdatesConfigMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_ClientUpdatesConfigMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 21,
   fieldName: "clientUpdatesConfigMessage"
 )
 
-let MRP_Extensions_playbackQueueRequestMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_PlaybackQueueRequestMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_playbackQueueRequestMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_PlaybackQueueRequestMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 37,
   fieldName: "playbackQueueRequestMessage"
 )
 
-let MRP_Extensions_playbackQueueMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_PlaybackQueue>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_playbackQueueMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_PlaybackQueue>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 38,
   fieldName: "playbackQueueMessage"
 )
 
-let MRP_Extensions_cryptoPairingMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_CryptoPairingMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_cryptoPairingMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_CryptoPairingMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 39,
   fieldName: "cryptoPairingMessage"
 )
 
-let MRP_Extensions_setConnectionStateMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetConnectionStateMessage>, MRP_ProtocolMessage>(
+nonisolated let MRP_Extensions_setConnectionStateMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_SetConnectionStateMessage>, MRP_ProtocolMessage>(
   _protobuf_fieldNumber: 42,
   fieldName: "setConnectionStateMessage"
 )
 
-let MRP_Extensions_updateContentItemMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_UpdateContentItemMessage>, MRP_ProtocolMessage>(
-  _protobuf_fieldNumber: 60,
-  fieldName: "updateContentItemMessage"
+nonisolated let MRP_Extensions_setNowPlayingClientMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_NowPlayingClientEvent>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 50,
+  fieldName: "setNowPlayingClientMessage"
+)
+
+nonisolated let MRP_Extensions_setNowPlayingPlayerMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_NowPlayingPlayerEvent>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 51,
+  fieldName: "setNowPlayingPlayerMessage"
+)
+
+nonisolated let MRP_Extensions_removeClientMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_NowPlayingClientEvent>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 57,
+  fieldName: "removeClientMessage"
+)
+
+nonisolated let MRP_Extensions_removePlayerMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_NowPlayingPlayerEvent>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 58,
+  fieldName: "removePlayerMessage"
 )
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
-extension MRP_ProtocolMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_ProtocolMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "ProtocolMessage"
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}type\0\u{1}identifier\0\u{1}authenticationToken\0\u{1}errorCode\0\u{1}timestamp\0\u{2}P\u{1}uniqueIdentifier\0")
 
@@ -414,6 +520,79 @@ extension MRP_ProtocolMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
   }
 }
 
-extension MRP_ProtocolMessage.TypeEnum: SwiftProtobuf._ProtoNameProviding {
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0UNKNOWN_MESSAGE\0\u{1}SEND_COMMAND_MESSAGE\0\u{1}SEND_COMMAND_RESULT_MESSAGE\0\u{1}GET_STATE_MESSAGE\0\u{1}SET_STATE_MESSAGE\0\u{1}SET_ARTWORK_MESSAGE\0\u{2}\u{3}SEND_HID_EVENT_MESSAGE\0\u{2}\u{7}DEVICE_INFO_MESSAGE\0\u{1}CLIENT_UPDATES_CONFIG_MESSAGE\0\u{1}VOLUME_CONTROL_AVAILABILITY_MESSAGE\0\u{2}\u{7}GET_KEYBOARD_SESSION_MESSAGE\0\u{2}\u{8}PLAYBACK_QUEUE_REQUEST_MESSAGE\0\u{1}TRANSACTION_MESSAGE\0\u{1}CRYPTO_PAIRING_MESSAGE\0\u{2}\u{4}SET_CONNECTION_STATE_MESSAGE\0\u{1}SEND_BUTTON_EVENT_MESSAGE\0\u{2}\u{2}WAKE_DEVICE_MESSAGE\0\u{1}GENERIC_MESSAGE\0\u{2}\u{4}SET_NOW_PLAYING_CLIENT_MESSAGE\0\u{1}SET_NOW_PLAYING_PLAYER_MESSAGE\0\u{2}\u{9}UPDATE_CONTENT_ITEM_MESSAGE\0\u{2}\u{2}UPDATE_PLAYER_MESSAGE\0")
+nonisolated extension MRP_ProtocolMessage.TypeEnum: SwiftProtobuf._ProtoNameProviding {
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0UNKNOWN_MESSAGE\0\u{1}SEND_COMMAND_MESSAGE\0\u{1}SEND_COMMAND_RESULT_MESSAGE\0\u{1}GET_STATE_MESSAGE\0\u{1}SET_STATE_MESSAGE\0\u{1}SET_ARTWORK_MESSAGE\0\u{2}\u{3}SEND_HID_EVENT_MESSAGE\0\u{2}\u{7}DEVICE_INFO_MESSAGE\0\u{1}CLIENT_UPDATES_CONFIG_MESSAGE\0\u{1}VOLUME_CONTROL_AVAILABILITY_MESSAGE\0\u{2}\u{7}GET_KEYBOARD_SESSION_MESSAGE\0\u{2}\u{8}PLAYBACK_QUEUE_REQUEST_MESSAGE\0\u{1}TRANSACTION_MESSAGE\0\u{1}CRYPTO_PAIRING_MESSAGE\0\u{2}\u{3}DEVICE_INFO_UPDATE_MESSAGE\0\u{1}SET_CONNECTION_STATE_MESSAGE\0\u{1}SEND_BUTTON_EVENT_MESSAGE\0\u{2}\u{2}WAKE_DEVICE_MESSAGE\0\u{1}GENERIC_MESSAGE\0\u{2}\u{4}SET_NOW_PLAYING_CLIENT_MESSAGE\0\u{1}SET_NOW_PLAYING_PLAYER_MESSAGE\0\u{2}\u{2}GET_VOLUME_MESSAGE\0\u{1}GET_VOLUME_RESULT_MESSAGE\0\u{1}SET_VOLUME_MESSAGE\0\u{1}VOLUME_DID_CHANGE_MESSAGE\0\u{1}REMOVE_CLIENT_MESSAGE\0\u{1}REMOVE_PLAYER_MESSAGE\0\u{2}\u{2}UPDATE_CONTENT_ITEM_MESSAGE\0\u{2}\u{2}UPDATE_PLAYER_MESSAGE\0")
+}
+
+nonisolated extension MRP_NowPlayingClientEvent: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = "NowPlayingClientEvent"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}client\0")
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._client) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._client {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: MRP_NowPlayingClientEvent, rhs: MRP_NowPlayingClientEvent) -> Bool {
+    if lhs._client != rhs._client {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+nonisolated extension MRP_NowPlayingPlayerEvent: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  static let protoMessageName: String = "NowPlayingPlayerEvent"
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}playerPath\0")
+
+  public var isInitialized: Bool {
+    if let v = self._playerPath, !v.isInitialized {return false}
+    return true
+  }
+
+  mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._playerPath) }()
+      default: break
+      }
+    }
+  }
+
+  func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._playerPath {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  static func ==(lhs: MRP_NowPlayingPlayerEvent, rhs: MRP_NowPlayingPlayerEvent) -> Bool {
+    if lhs._playerPath != rhs._playerPath {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
 }

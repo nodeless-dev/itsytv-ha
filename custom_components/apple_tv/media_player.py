@@ -1,7 +1,11 @@
 """Use HA's standard media player contract for Lovelace and Mushroom."""
 
 import base64
+from binascii import Error as Base64Error
 from datetime import UTC, datetime
+
+from aiohttp import ClientError, ClientTimeout
+from yarl import URL
 
 from homeassistant.components.media_player import (
     BrowseMedia,
@@ -12,10 +16,12 @@ from homeassistant.components.media_player import (
     MediaType,
 )
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .entity import AppleTVEntity
 
 PARALLEL_UPDATES = 0
+_MAX_ARTWORK_BYTES = 2 * 1024 * 1024
 
 _COMMAND_FEATURES = {
     "play": Feature.PLAY,
@@ -50,7 +56,9 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
             return None
         if playing := self._playing:
             return MediaPlayerState.PLAYING if playing["playing"] else MediaPlayerState.PAUSED
-        return MediaPlayerState.IDLE if self.coordinator.data.get("mrp") else None
+        if self.coordinator.data.get("mrp"):
+            return MediaPlayerState.IDLE
+        return MediaPlayerState.ON if self.coordinator.data.get("power") == "awake" else None
 
     @property
     def supported_features(self) -> Feature:
@@ -106,14 +114,42 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
         if not self.coordinator.connected or not self.media_image_hash:
             return None, None
         response = await self.coordinator.async_execute("artwork")
-        if not (encoded := response.get("data")):
-            return None, None
-        artwork = base64.b64decode(encoded, validate=True)
-        if artwork.startswith(b"\x89PNG\r\n\x1a\n"):
-            return artwork, "image/png"
-        if artwork.startswith(b"\xff\xd8\xff"):
-            return artwork, "image/jpeg"
+        artwork = None
+        if encoded := response.get("data"):
+            try:
+                artwork = base64.b64decode(encoded, validate=True)
+            except Base64Error:
+                pass
+        if kind := _artwork_type(artwork):
+            return artwork, kind
+        if url := _apple_artwork_url(response.get("url")):
+            artwork = await self._async_fetch_artwork(url)
+            if kind := _artwork_type(artwork):
+                return artwork, kind
         return None, None
+
+    async def _async_fetch_artwork(self, url: URL) -> bytes | None:
+        session = async_get_clientsession(self.hass)
+        try:
+            async with session.get(url, allow_redirects=False, timeout=ClientTimeout(total=4)) as response:
+                if response.status != 200 or (response.content_length or 0) > _MAX_ARTWORK_BYTES:
+                    return None
+                artwork = bytearray()
+                async for chunk in response.content.iter_chunked(64 * 1024):
+                    artwork.extend(chunk)
+                    if len(artwork) > _MAX_ARTWORK_BYTES:
+                        return None
+                return bytes(artwork)
+        except (ClientError, TimeoutError):
+            return None
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        attributes = {
+            key: value for key in ("audio_outputs", "playback_source")
+            if (value := self.coordinator.data.get(key))
+        }
+        return attributes or None
 
     @property
     def volume_level(self) -> float | None:
@@ -216,3 +252,30 @@ class AppleTVMediaPlayer(AppleTVEntity, MediaPlayerEntity):
                 for name, bundle in self._apps.items()
             ],
         )
+
+
+def _apple_artwork_url(template: object) -> URL | None:
+    if not isinstance(template, str) or len(template) > 2048:
+        return None
+    for token, value in (("w", "600"), ("h", "600"), ("c", "bb"), ("f", "png")):
+        template = template.replace(f"{{{token}}}", value)
+    if "{" in template or "}" in template:
+        return None
+    try:
+        url = URL(template)
+        host = url.raw_host or ""
+        if (url.scheme == "https" and host.endswith(".mzstatic.com") and url.port == 443
+                and url.user is None and url.password is None):
+            return url
+    except ValueError:
+        pass
+    return None
+
+
+def _artwork_type(artwork: bytes | None) -> str | None:
+    if artwork and len(artwork) <= _MAX_ARTWORK_BYTES:
+        if artwork.startswith(b"\x89PNG\r\n\x1a\n"):
+            return "image/png"
+        if artwork.startswith(b"\xff\xd8\xff"):
+            return "image/jpeg"
+    return None

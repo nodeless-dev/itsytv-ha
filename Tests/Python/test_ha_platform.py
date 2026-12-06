@@ -16,10 +16,24 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry, entity_registry
 
+from custom_components.apple_tv.media_player import _apple_artwork_url
 from custom_components.apple_tv.migration import AIRPLAY, COMPANION, Service
 
 
 class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
+    def test_artwork_urls_only_allow_apple_image_hosts(self):
+        self.assertEqual(
+            str(_apple_artwork_url("https://is1-ssl.mzstatic.com/image/{w}x{h}{c}.{f}")),
+            "https://is1-ssl.mzstatic.com/image/600x600bb.png",
+        )
+        for url in (
+            "http://is1-ssl.mzstatic.com/image.png", "https://mzstatic.com.example.org/image.png",
+            "https://user@is1-ssl.mzstatic.com/image.png", "https://is1-ssl.mzstatic.com:444/image.png",
+            "https://127.0.0.1/image.png", "file:///image.png",
+        ):
+            with self.subTest(url=url):
+                self.assertIsNone(_apple_artwork_url(url))
+
     async def test_native_override_reuses_entry_and_entity_ids(self):
         with TemporaryDirectory() as config:
             components = Path(os.environ["ITSYTV_TEST_COMPONENTS"]) if "ITSYTV_TEST_COMPONENTS" in os.environ else (
@@ -82,6 +96,12 @@ class TestExistingEntry(unittest.IsolatedAsyncioTestCase):
                     )
                 self.assertTrue(hass.services.has_service("apple_tv", "set_keyboard_text"))
                 coordinator = entry.runtime_data
+                coordinator._with_reported_power({"power": "asleep"})
+                coordinator.async_set_updated_data(coordinator._disconnected_state())
+                await hass.async_block_till_done()
+                self.assertEqual(hass.states.get(expected["media_player"]).state, "off")
+                coordinator._with_reported_power({"power": "awake"})
+                self.assertNotIn("power", coordinator._disconnected_state())
                 coordinator.enabled = True
                 coordinator.async_set_updated_data({
                     "companion": "connected",

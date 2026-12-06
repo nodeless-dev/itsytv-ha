@@ -1238,6 +1238,10 @@ public final class AppleTVManager {
         }
         log.info("Starting MRP via AirPlay tunnel: \(target.host):\(target.port)")
         mrpManager.onStandby = { [weak self] in self?.updatePower(1) }
+        mrpManager.onDisplayPower = { [weak self] awake in
+            guard let self, self.power == .unknown else { return }
+            self.updatePower(awake ? 3 : 1)
+        }
         mrpManager.onDisconnect = { [weak self] error in
             guard let self else { return }
             if self.managedSession == nil, self.connectionStatus == .connected {

@@ -30,6 +30,9 @@ private final class Engine {
     private var manager: AppleTVManager?
     private var airPlayOnly: MRPManager?
     private var mrp: MRPManager? { manager?.mrpManager ?? airPlayOnly }
+    private var isAirPlaySource: Bool {
+        mrp?.activeAppBundleID?.localizedCaseInsensitiveContains("airplay") == true
+    }
     private var pairedCredentials: HAPCredentials?
     private var airPlayPairing: AirPlayPairing?
 
@@ -44,7 +47,8 @@ private final class Engine {
             return
         }
         if let manager, request.command == "media",
-           let media = request.media, manager.companionMediaCommands.contains(media) {
+           let media = request.media, manager.companionMediaCommands.contains(media),
+           !isAirPlaySource {
             manager.sendCompanionMedia(media) { self.reply(to: request.id, error: $0) }
             return
         }
@@ -121,9 +125,13 @@ private final class Engine {
         case "status":
             return status()
         case "artwork":
-            guard let artwork = mrp?.nowPlaying?.artworkData,
-                  artwork.count <= 2 * 1024 * 1024 else { return [:] }
-            return ["data": artwork.base64EncodedString()]
+            guard let playing = mrp?.nowPlaying else { return [:] }
+            var artwork: [String: String] = [:]
+            if let data = playing.artworkData, data.count <= 2 * 1024 * 1024 {
+                artwork["data"] = data.base64EncodedString()
+            }
+            artwork["url"] = playing.artworkURL
+            return artwork
         case "disconnect":
             manager?.disconnect()
             manager = nil
@@ -290,12 +298,16 @@ private final class Engine {
             "mrp_connecting": mrp.isConnected && !mrp.isReady,
             "keyboard_focused": manager?.keyboardFocused ?? false,
             "apps": (manager?.installedApps ?? []).map { ["id": $0.bundleID, "name": $0.name] },
-            "commands": mrp.supportedCommands.union(manager?.companionMediaCommands ?? []).map(\.rawValue).sorted(),
+            "commands": mrp.supportedCommands.union(isAirPlaySource ? [] : (manager?.companionMediaCommands ?? [])).map(\.rawValue).sorted(),
             "power": manager?.power.rawValue ?? "unknown",
         ]
         state["volume"] = manager?.volume
         state["os_version"] = manager?.osVersion
         state["active_app"] = mrp.activeAppBundleID
+        if isAirPlaySource {
+            state["playback_source"] = "AirPlay"
+        }
+        if manager != nil, !mrp.homePodOutputs.isEmpty { state["audio_outputs"] = mrp.homePodOutputs }
         if let playing = mrp.nowPlaying {
             var playback: [String: Any] = [
                 "playing": playing.isPlaying,
@@ -306,6 +318,8 @@ private final class Engine {
             playback["album"] = playing.album
             if let artwork = playing.artworkData, artwork.count <= 2 * 1024 * 1024 {
                 playback["artwork"] = String(artwork.hashValue)
+            } else if let url = playing.artworkURL {
+                playback["artwork"] = String(url.hashValue)
             }
             if let duration = playing.duration, duration.isFinite { playback["duration"] = duration }
             if let position = playing.elapsedTime, position.isFinite { playback["position"] = position }

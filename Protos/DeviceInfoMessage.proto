@@ -26,4 +26,9 @@ message DeviceInfoMessage {
     optional string managedConfigDeviceID = 20;
     optional DeviceClass.Enum deviceClass = 21;
     optional uint32 logicalDeviceCount = 22;
+    repeated DeviceInfoMessage groupedDevices = 28;
+    optional bool isGroupLeader = 29;
+    repeated string airplayReceivers = 33;
+    optional string modelID = 39;
+    repeated DeviceInfoMessage clusteredDevices = 44;
 }

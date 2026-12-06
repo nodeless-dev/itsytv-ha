@@ -15,40 +15,40 @@ import SwiftProtobuf
 // incompatible with the version of SwiftProtobuf to which you are linking.
 // Please ensure that you are building against the same version of the API
 // that was used to generate this file.
-fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
+fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
   struct _2: SwiftProtobuf.ProtobufAPIVersion_2 {}
   typealias Version = _2
 }
 
-struct MRP_PlayerPath: Sendable {
+nonisolated struct MRP_PlayerPath: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   var origin: MRP_Origin {
-    get {return _origin ?? MRP_Origin()}
+    get {_origin ?? MRP_Origin()}
     set {_origin = newValue}
   }
   /// Returns true if `origin` has been explicitly set.
-  var hasOrigin: Bool {return self._origin != nil}
+  var hasOrigin: Bool {self._origin != nil}
   /// Clears the value of `origin`. Subsequent reads from it will return its default value.
   mutating func clearOrigin() {self._origin = nil}
 
   var client: MRP_NowPlayingClient {
-    get {return _client ?? MRP_NowPlayingClient()}
+    get {_client ?? MRP_NowPlayingClient()}
     set {_client = newValue}
   }
   /// Returns true if `client` has been explicitly set.
-  var hasClient: Bool {return self._client != nil}
+  var hasClient: Bool {self._client != nil}
   /// Clears the value of `client`. Subsequent reads from it will return its default value.
   mutating func clearClient() {self._client = nil}
 
   var player: MRP_NowPlayingPlayer {
-    get {return _player ?? MRP_NowPlayingPlayer()}
+    get {_player ?? MRP_NowPlayingPlayer()}
     set {_player = newValue}
   }
   /// Returns true if `player` has been explicitly set.
-  var hasPlayer: Bool {return self._player != nil}
+  var hasPlayer: Bool {self._player != nil}
   /// Clears the value of `player`. Subsequent reads from it will return its default value.
   mutating func clearPlayer() {self._player = nil}
 
@@ -61,134 +61,159 @@ struct MRP_PlayerPath: Sendable {
   fileprivate var _player: MRP_NowPlayingPlayer? = nil
 }
 
-struct MRP_Origin: Sendable {
+nonisolated struct MRP_Origin: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  var displayName: String {
-    get {return _displayName ?? String()}
-    set {_displayName = newValue}
-  }
-  /// Returns true if `displayName` has been explicitly set.
-  var hasDisplayName: Bool {return self._displayName != nil}
-  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
-  mutating func clearDisplayName() {self._displayName = nil}
-
-  var identifier: String {
-    get {return _identifier ?? String()}
-    set {_identifier = newValue}
-  }
-  /// Returns true if `identifier` has been explicitly set.
-  var hasIdentifier: Bool {return self._identifier != nil}
-  /// Clears the value of `identifier`. Subsequent reads from it will return its default value.
-  mutating func clearIdentifier() {self._identifier = nil}
-
-  var type: UInt64 {
-    get {return _type ?? 0}
+  var type: Int32 {
+    get {_type ?? 0}
     set {_type = newValue}
   }
   /// Returns true if `type` has been explicitly set.
-  var hasType: Bool {return self._type != nil}
+  var hasType: Bool {self._type != nil}
   /// Clears the value of `type`. Subsequent reads from it will return its default value.
   mutating func clearType() {self._type = nil}
+
+  var displayName: String {
+    get {_displayName ?? String()}
+    set {_displayName = newValue}
+  }
+  /// Returns true if `displayName` has been explicitly set.
+  var hasDisplayName: Bool {self._displayName != nil}
+  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
+  mutating func clearDisplayName() {self._displayName = nil}
+
+  var identifier: Int32 {
+    get {_identifier ?? 0}
+    set {_identifier = newValue}
+  }
+  /// Returns true if `identifier` has been explicitly set.
+  var hasIdentifier: Bool {self._identifier != nil}
+  /// Clears the value of `identifier`. Subsequent reads from it will return its default value.
+  mutating func clearIdentifier() {self._identifier = nil}
+
+  var deviceInfo: MRP_DeviceInfoMessage {
+    get {_deviceInfo ?? MRP_DeviceInfoMessage()}
+    set {_deviceInfo = newValue}
+  }
+  /// Returns true if `deviceInfo` has been explicitly set.
+  var hasDeviceInfo: Bool {self._deviceInfo != nil}
+  /// Clears the value of `deviceInfo`. Subsequent reads from it will return its default value.
+  mutating func clearDeviceInfo() {self._deviceInfo = nil}
+
+  var isLocallyHosted: Bool {
+    get {_isLocallyHosted ?? false}
+    set {_isLocallyHosted = newValue}
+  }
+  /// Returns true if `isLocallyHosted` has been explicitly set.
+  var hasIsLocallyHosted: Bool {self._isLocallyHosted != nil}
+  /// Clears the value of `isLocallyHosted`. Subsequent reads from it will return its default value.
+  mutating func clearIsLocallyHosted() {self._isLocallyHosted = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
+  fileprivate var _type: Int32? = nil
   fileprivate var _displayName: String? = nil
-  fileprivate var _identifier: String? = nil
-  fileprivate var _type: UInt64? = nil
+  fileprivate var _identifier: Int32? = nil
+  fileprivate var _deviceInfo: MRP_DeviceInfoMessage? = nil
+  fileprivate var _isLocallyHosted: Bool? = nil
 }
 
-struct MRP_NowPlayingClient: Sendable {
+nonisolated struct MRP_NowPlayingClient: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  var displayName: String {
-    get {return _displayName ?? String()}
-    set {_displayName = newValue}
-  }
-  /// Returns true if `displayName` has been explicitly set.
-  var hasDisplayName: Bool {return self._displayName != nil}
-  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
-  mutating func clearDisplayName() {self._displayName = nil}
-
-  var bundleIdentifier: String {
-    get {return _bundleIdentifier ?? String()}
-    set {_bundleIdentifier = newValue}
-  }
-  /// Returns true if `bundleIdentifier` has been explicitly set.
-  var hasBundleIdentifier: Bool {return self._bundleIdentifier != nil}
-  /// Clears the value of `bundleIdentifier`. Subsequent reads from it will return its default value.
-  mutating func clearBundleIdentifier() {self._bundleIdentifier = nil}
-
-  var processIdentifier: UInt64 {
-    get {return _processIdentifier ?? 0}
+  var processIdentifier: Int32 {
+    get {_processIdentifier ?? 0}
     set {_processIdentifier = newValue}
   }
   /// Returns true if `processIdentifier` has been explicitly set.
-  var hasProcessIdentifier: Bool {return self._processIdentifier != nil}
+  var hasProcessIdentifier: Bool {self._processIdentifier != nil}
   /// Clears the value of `processIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearProcessIdentifier() {self._processIdentifier = nil}
+
+  var bundleIdentifier: String {
+    get {_bundleIdentifier ?? String()}
+    set {_bundleIdentifier = newValue}
+  }
+  /// Returns true if `bundleIdentifier` has been explicitly set.
+  var hasBundleIdentifier: Bool {self._bundleIdentifier != nil}
+  /// Clears the value of `bundleIdentifier`. Subsequent reads from it will return its default value.
+  mutating func clearBundleIdentifier() {self._bundleIdentifier = nil}
+
+  var displayName: String {
+    get {_displayName ?? String()}
+    set {_displayName = newValue}
+  }
+  /// Returns true if `displayName` has been explicitly set.
+  var hasDisplayName: Bool {self._displayName != nil}
+  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
+  mutating func clearDisplayName() {self._displayName = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
-  fileprivate var _displayName: String? = nil
+  fileprivate var _processIdentifier: Int32? = nil
   fileprivate var _bundleIdentifier: String? = nil
-  fileprivate var _processIdentifier: UInt64? = nil
+  fileprivate var _displayName: String? = nil
 }
 
-struct MRP_NowPlayingPlayer: Sendable {
+nonisolated struct MRP_NowPlayingPlayer: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  var displayName: String {
-    get {return _displayName ?? String()}
-    set {_displayName = newValue}
-  }
-  /// Returns true if `displayName` has been explicitly set.
-  var hasDisplayName: Bool {return self._displayName != nil}
-  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
-  mutating func clearDisplayName() {self._displayName = nil}
-
   var identifier: String {
-    get {return _identifier ?? String()}
+    get {_identifier ?? String()}
     set {_identifier = newValue}
   }
   /// Returns true if `identifier` has been explicitly set.
-  var hasIdentifier: Bool {return self._identifier != nil}
+  var hasIdentifier: Bool {self._identifier != nil}
   /// Clears the value of `identifier`. Subsequent reads from it will return its default value.
   mutating func clearIdentifier() {self._identifier = nil}
 
-  var type: UInt64 {
-    get {return _type ?? 0}
-    set {_type = newValue}
+  var displayName: String {
+    get {_displayName ?? String()}
+    set {_displayName = newValue}
   }
-  /// Returns true if `type` has been explicitly set.
-  var hasType: Bool {return self._type != nil}
-  /// Clears the value of `type`. Subsequent reads from it will return its default value.
-  mutating func clearType() {self._type = nil}
+  /// Returns true if `displayName` has been explicitly set.
+  var hasDisplayName: Bool {self._displayName != nil}
+  /// Clears the value of `displayName`. Subsequent reads from it will return its default value.
+  mutating func clearDisplayName() {self._displayName = nil}
+
+  var isDefaultPlayer: Bool {
+    get {_isDefaultPlayer ?? false}
+    set {_isDefaultPlayer = newValue}
+  }
+  /// Returns true if `isDefaultPlayer` has been explicitly set.
+  var hasIsDefaultPlayer: Bool {self._isDefaultPlayer != nil}
+  /// Clears the value of `isDefaultPlayer`. Subsequent reads from it will return its default value.
+  mutating func clearIsDefaultPlayer() {self._isDefaultPlayer = nil}
 
   var unknownFields = SwiftProtobuf.UnknownStorage()
 
   init() {}
 
-  fileprivate var _displayName: String? = nil
   fileprivate var _identifier: String? = nil
-  fileprivate var _type: UInt64? = nil
+  fileprivate var _displayName: String? = nil
+  fileprivate var _isDefaultPlayer: Bool? = nil
 }
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
-extension MRP_PlayerPath: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_PlayerPath: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "PlayerPath"
   static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}origin\0\u{1}client\0\u{1}player\0")
+
+  public var isInitialized: Bool {
+    if let v = self._origin, !v.isInitialized {return false}
+    return true
+  }
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -230,9 +255,14 @@ extension MRP_PlayerPath: SwiftProtobuf.Message, SwiftProtobuf._MessageImplement
   }
 }
 
-extension MRP_Origin: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_Origin: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "Origin"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}displayName\0\u{1}identifier\0\u{1}type\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}type\0\u{1}displayName\0\u{1}identifier\0\u{1}deviceInfo\0\u{1}isLocallyHosted\0")
+
+  public var isInitialized: Bool {
+    if let v = self._deviceInfo, !v.isInitialized {return false}
+    return true
+  }
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -240,9 +270,11 @@ extension MRP_Origin: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementatio
       // allocates stack space for every case branch when no optimizations are
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._identifier) }()
-      case 3: try { try decoder.decodeSingularUInt64Field(value: &self._type) }()
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._type) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self._identifier) }()
+      case 4: try { try decoder.decodeSingularMessageField(value: &self._deviceInfo) }()
+      case 5: try { try decoder.decodeSingularBoolField(value: &self._isLocallyHosted) }()
       default: break
       }
     }
@@ -253,30 +285,38 @@ extension MRP_Origin: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementatio
     // allocates stack space for every if/case branch local when no optimizations
     // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
     // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._displayName {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    try { if let v = self._type {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
     } }()
-    try { if let v = self._identifier {
+    try { if let v = self._displayName {
       try visitor.visitSingularStringField(value: v, fieldNumber: 2)
     } }()
-    try { if let v = self._type {
-      try visitor.visitSingularUInt64Field(value: v, fieldNumber: 3)
+    try { if let v = self._identifier {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 3)
+    } }()
+    try { if let v = self._deviceInfo {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._isLocallyHosted {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 5)
     } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: MRP_Origin, rhs: MRP_Origin) -> Bool {
+    if lhs._type != rhs._type {return false}
     if lhs._displayName != rhs._displayName {return false}
     if lhs._identifier != rhs._identifier {return false}
-    if lhs._type != rhs._type {return false}
+    if lhs._deviceInfo != rhs._deviceInfo {return false}
+    if lhs._isLocallyHosted != rhs._isLocallyHosted {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
 }
 
-extension MRP_NowPlayingClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_NowPlayingClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "NowPlayingClient"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}displayName\0\u{1}bundleIdentifier\0\u{1}processIdentifier\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}processIdentifier\0\u{1}bundleIdentifier\0\u{2}\u{5}displayName\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -284,9 +324,9 @@ extension MRP_NowPlayingClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
       // allocates stack space for every case branch when no optimizations are
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self._processIdentifier) }()
       case 2: try { try decoder.decodeSingularStringField(value: &self._bundleIdentifier) }()
-      case 3: try { try decoder.decodeSingularUInt64Field(value: &self._processIdentifier) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
       default: break
       }
     }
@@ -297,30 +337,30 @@ extension MRP_NowPlayingClient: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
     // allocates stack space for every if/case branch local when no optimizations
     // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
     // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._displayName {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 1)
+    try { if let v = self._processIdentifier {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 1)
     } }()
     try { if let v = self._bundleIdentifier {
       try visitor.visitSingularStringField(value: v, fieldNumber: 2)
     } }()
-    try { if let v = self._processIdentifier {
-      try visitor.visitSingularUInt64Field(value: v, fieldNumber: 3)
+    try { if let v = self._displayName {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 7)
     } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: MRP_NowPlayingClient, rhs: MRP_NowPlayingClient) -> Bool {
-    if lhs._displayName != rhs._displayName {return false}
-    if lhs._bundleIdentifier != rhs._bundleIdentifier {return false}
     if lhs._processIdentifier != rhs._processIdentifier {return false}
+    if lhs._bundleIdentifier != rhs._bundleIdentifier {return false}
+    if lhs._displayName != rhs._displayName {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
 }
 
-extension MRP_NowPlayingPlayer: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_NowPlayingPlayer: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "NowPlayingPlayer"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}displayName\0\u{1}identifier\0\u{1}type\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}identifier\0\u{1}displayName\0\u{1}isDefaultPlayer\0")
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
@@ -328,9 +368,9 @@ extension MRP_NowPlayingPlayer: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
       // allocates stack space for every case branch when no optimizations are
       // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self._identifier) }()
-      case 3: try { try decoder.decodeSingularUInt64Field(value: &self._type) }()
+      case 1: try { try decoder.decodeSingularStringField(value: &self._identifier) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self._displayName) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self._isDefaultPlayer) }()
       default: break
       }
     }
@@ -341,22 +381,22 @@ extension MRP_NowPlayingPlayer: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
     // allocates stack space for every if/case branch local when no optimizations
     // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
     // https://github.com/apple/swift-protobuf/issues/1182
-    try { if let v = self._displayName {
+    try { if let v = self._identifier {
       try visitor.visitSingularStringField(value: v, fieldNumber: 1)
     } }()
-    try { if let v = self._identifier {
+    try { if let v = self._displayName {
       try visitor.visitSingularStringField(value: v, fieldNumber: 2)
     } }()
-    try { if let v = self._type {
-      try visitor.visitSingularUInt64Field(value: v, fieldNumber: 3)
+    try { if let v = self._isDefaultPlayer {
+      try visitor.visitSingularBoolField(value: v, fieldNumber: 3)
     } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
   static func ==(lhs: MRP_NowPlayingPlayer, rhs: MRP_NowPlayingPlayer) -> Bool {
-    if lhs._displayName != rhs._displayName {return false}
     if lhs._identifier != rhs._identifier {return false}
-    if lhs._type != rhs._type {return false}
+    if lhs._displayName != rhs._displayName {return false}
+    if lhs._isDefaultPlayer != rhs._isDefaultPlayer {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

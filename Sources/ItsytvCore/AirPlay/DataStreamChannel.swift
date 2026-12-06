@@ -1,5 +1,11 @@
 import Foundation
 
+private let mrpExtensions = MRP_ProtocolMessage_Extensions.union([
+    MRP_Extensions_sendHIDEventMessage,
+    MRP_Extensions_updateContentItemMessage,
+    MRP_Extensions_setVolumeMessage,
+])
+
 private let log = CoreLog(category: "DataStream")
 
 /// Data stream channel for MRP protobuf transport over AirPlay 2.
@@ -149,7 +155,7 @@ final class DataStreamChannel: HAPChannel {
             if firstByte == 0x08 {
                 // Bare protobuf (no length prefix) — consume all remaining data
                 do {
-                    let message = try MRP_ProtocolMessage(serializedBytes: remaining, extensions: MRP_ProtocolMessage_Extensions)
+                    let message = try MRP_ProtocolMessage(serializedBytes: remaining, extensions: mrpExtensions)
                     let typeStr = message.hasType ? String(describing: message.type) : "unknown"
                     log.info("DataStream received MRP (bare): \(typeStr) (\(remaining.count) bytes)")
                     onProtobuf?(message)
@@ -175,7 +181,7 @@ final class DataStreamChannel: HAPChannel {
             remaining = Data(remaining[end...])
 
             do {
-                let message = try MRP_ProtocolMessage(serializedBytes: protobufData, extensions: MRP_ProtocolMessage_Extensions)
+                let message = try MRP_ProtocolMessage(serializedBytes: protobufData, extensions: mrpExtensions)
                 let typeStr = message.hasType ? String(describing: message.type) : "unknown"
                 log.info("DataStream received MRP (prefixed): \(typeStr) (\(length) bytes)")
                 onProtobuf?(message)

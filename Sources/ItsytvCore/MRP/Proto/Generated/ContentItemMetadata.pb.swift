@@ -15,175 +15,184 @@ import SwiftProtobuf
 // incompatible with the version of SwiftProtobuf to which you are linking.
 // Please ensure that you are building against the same version of the API
 // that was used to generate this file.
-fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
+fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
   struct _2: SwiftProtobuf.ProtobufAPIVersion_2 {}
   typealias Version = _2
 }
 
-struct MRP_ContentItemMetadata: @unchecked Sendable {
+nonisolated struct MRP_ContentItemMetadata: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
   var title: String {
-    get {return _storage._title ?? String()}
+    get {_storage._title ?? String()}
     set {_uniqueStorage()._title = newValue}
   }
   /// Returns true if `title` has been explicitly set.
-  var hasTitle: Bool {return _storage._title != nil}
+  var hasTitle: Bool {_storage._title != nil}
   /// Clears the value of `title`. Subsequent reads from it will return its default value.
   mutating func clearTitle() {_uniqueStorage()._title = nil}
 
   var subtitle: String {
-    get {return _storage._subtitle ?? String()}
+    get {_storage._subtitle ?? String()}
     set {_uniqueStorage()._subtitle = newValue}
   }
   /// Returns true if `subtitle` has been explicitly set.
-  var hasSubtitle: Bool {return _storage._subtitle != nil}
+  var hasSubtitle: Bool {_storage._subtitle != nil}
   /// Clears the value of `subtitle`. Subsequent reads from it will return its default value.
   mutating func clearSubtitle() {_uniqueStorage()._subtitle = nil}
 
   var isContainer: Bool {
-    get {return _storage._isContainer ?? false}
+    get {_storage._isContainer ?? false}
     set {_uniqueStorage()._isContainer = newValue}
   }
   /// Returns true if `isContainer` has been explicitly set.
-  var hasIsContainer: Bool {return _storage._isContainer != nil}
+  var hasIsContainer: Bool {_storage._isContainer != nil}
   /// Clears the value of `isContainer`. Subsequent reads from it will return its default value.
   mutating func clearIsContainer() {_uniqueStorage()._isContainer = nil}
 
   var isPlayable: Bool {
-    get {return _storage._isPlayable ?? false}
+    get {_storage._isPlayable ?? false}
     set {_uniqueStorage()._isPlayable = newValue}
   }
   /// Returns true if `isPlayable` has been explicitly set.
-  var hasIsPlayable: Bool {return _storage._isPlayable != nil}
+  var hasIsPlayable: Bool {_storage._isPlayable != nil}
   /// Clears the value of `isPlayable`. Subsequent reads from it will return its default value.
   mutating func clearIsPlayable() {_uniqueStorage()._isPlayable = nil}
 
   var playbackProgress: Float {
-    get {return _storage._playbackProgress ?? 0}
+    get {_storage._playbackProgress ?? 0}
     set {_uniqueStorage()._playbackProgress = newValue}
   }
   /// Returns true if `playbackProgress` has been explicitly set.
-  var hasPlaybackProgress: Bool {return _storage._playbackProgress != nil}
+  var hasPlaybackProgress: Bool {_storage._playbackProgress != nil}
   /// Clears the value of `playbackProgress`. Subsequent reads from it will return its default value.
   mutating func clearPlaybackProgress() {_uniqueStorage()._playbackProgress = nil}
 
   var albumName: String {
-    get {return _storage._albumName ?? String()}
+    get {_storage._albumName ?? String()}
     set {_uniqueStorage()._albumName = newValue}
   }
   /// Returns true if `albumName` has been explicitly set.
-  var hasAlbumName: Bool {return _storage._albumName != nil}
+  var hasAlbumName: Bool {_storage._albumName != nil}
   /// Clears the value of `albumName`. Subsequent reads from it will return its default value.
   mutating func clearAlbumName() {_uniqueStorage()._albumName = nil}
 
   var trackArtistName: String {
-    get {return _storage._trackArtistName ?? String()}
+    get {_storage._trackArtistName ?? String()}
     set {_uniqueStorage()._trackArtistName = newValue}
   }
   /// Returns true if `trackArtistName` has been explicitly set.
-  var hasTrackArtistName: Bool {return _storage._trackArtistName != nil}
+  var hasTrackArtistName: Bool {_storage._trackArtistName != nil}
   /// Clears the value of `trackArtistName`. Subsequent reads from it will return its default value.
   mutating func clearTrackArtistName() {_uniqueStorage()._trackArtistName = nil}
 
   var albumArtistName: String {
-    get {return _storage._albumArtistName ?? String()}
+    get {_storage._albumArtistName ?? String()}
     set {_uniqueStorage()._albumArtistName = newValue}
   }
   /// Returns true if `albumArtistName` has been explicitly set.
-  var hasAlbumArtistName: Bool {return _storage._albumArtistName != nil}
+  var hasAlbumArtistName: Bool {_storage._albumArtistName != nil}
   /// Clears the value of `albumArtistName`. Subsequent reads from it will return its default value.
   mutating func clearAlbumArtistName() {_uniqueStorage()._albumArtistName = nil}
 
   var duration: Double {
-    get {return _storage._duration ?? 0}
+    get {_storage._duration ?? 0}
     set {_uniqueStorage()._duration = newValue}
   }
   /// Returns true if `duration` has been explicitly set.
-  var hasDuration: Bool {return _storage._duration != nil}
+  var hasDuration: Bool {_storage._duration != nil}
   /// Clears the value of `duration`. Subsequent reads from it will return its default value.
   mutating func clearDuration() {_uniqueStorage()._duration = nil}
 
   var localizedContentRating: String {
-    get {return _storage._localizedContentRating ?? String()}
+    get {_storage._localizedContentRating ?? String()}
     set {_uniqueStorage()._localizedContentRating = newValue}
   }
   /// Returns true if `localizedContentRating` has been explicitly set.
-  var hasLocalizedContentRating: Bool {return _storage._localizedContentRating != nil}
+  var hasLocalizedContentRating: Bool {_storage._localizedContentRating != nil}
   /// Clears the value of `localizedContentRating`. Subsequent reads from it will return its default value.
   mutating func clearLocalizedContentRating() {_uniqueStorage()._localizedContentRating = nil}
 
   var artworkAvailable: Bool {
-    get {return _storage._artworkAvailable ?? false}
+    get {_storage._artworkAvailable ?? false}
     set {_uniqueStorage()._artworkAvailable = newValue}
   }
   /// Returns true if `artworkAvailable` has been explicitly set.
-  var hasArtworkAvailable: Bool {return _storage._artworkAvailable != nil}
+  var hasArtworkAvailable: Bool {_storage._artworkAvailable != nil}
   /// Clears the value of `artworkAvailable`. Subsequent reads from it will return its default value.
   mutating func clearArtworkAvailable() {_uniqueStorage()._artworkAvailable = nil}
 
   var collectionIdentifier: String {
-    get {return _storage._collectionIdentifier ?? String()}
+    get {_storage._collectionIdentifier ?? String()}
     set {_uniqueStorage()._collectionIdentifier = newValue}
   }
   /// Returns true if `collectionIdentifier` has been explicitly set.
-  var hasCollectionIdentifier: Bool {return _storage._collectionIdentifier != nil}
+  var hasCollectionIdentifier: Bool {_storage._collectionIdentifier != nil}
   /// Clears the value of `collectionIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearCollectionIdentifier() {_uniqueStorage()._collectionIdentifier = nil}
 
   var artworkMimetype: String {
-    get {return _storage._artworkMimetype ?? String()}
+    get {_storage._artworkMimetype ?? String()}
     set {_uniqueStorage()._artworkMimetype = newValue}
   }
   /// Returns true if `artworkMimetype` has been explicitly set.
-  var hasArtworkMimetype: Bool {return _storage._artworkMimetype != nil}
+  var hasArtworkMimetype: Bool {_storage._artworkMimetype != nil}
   /// Clears the value of `artworkMimetype`. Subsequent reads from it will return its default value.
   mutating func clearArtworkMimetype() {_uniqueStorage()._artworkMimetype = nil}
 
   var elapsedTime: Double {
-    get {return _storage._elapsedTime ?? 0}
+    get {_storage._elapsedTime ?? 0}
     set {_uniqueStorage()._elapsedTime = newValue}
   }
   /// Returns true if `elapsedTime` has been explicitly set.
-  var hasElapsedTime: Bool {return _storage._elapsedTime != nil}
+  var hasElapsedTime: Bool {_storage._elapsedTime != nil}
   /// Clears the value of `elapsedTime`. Subsequent reads from it will return its default value.
   mutating func clearElapsedTime() {_uniqueStorage()._elapsedTime = nil}
 
   var playbackRate: Float {
-    get {return _storage._playbackRate ?? 0}
+    get {_storage._playbackRate ?? 0}
     set {_uniqueStorage()._playbackRate = newValue}
   }
   /// Returns true if `playbackRate` has been explicitly set.
-  var hasPlaybackRate: Bool {return _storage._playbackRate != nil}
+  var hasPlaybackRate: Bool {_storage._playbackRate != nil}
   /// Clears the value of `playbackRate`. Subsequent reads from it will return its default value.
   mutating func clearPlaybackRate() {_uniqueStorage()._playbackRate = nil}
 
   var contentIdentifier: String {
-    get {return _storage._contentIdentifier ?? String()}
+    get {_storage._contentIdentifier ?? String()}
     set {_uniqueStorage()._contentIdentifier = newValue}
   }
   /// Returns true if `contentIdentifier` has been explicitly set.
-  var hasContentIdentifier: Bool {return _storage._contentIdentifier != nil}
+  var hasContentIdentifier: Bool {_storage._contentIdentifier != nil}
   /// Clears the value of `contentIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearContentIdentifier() {_uniqueStorage()._contentIdentifier = nil}
 
+  var artworkURL: String {
+    get {_storage._artworkURL ?? String()}
+    set {_uniqueStorage()._artworkURL = newValue}
+  }
+  /// Returns true if `artworkURL` has been explicitly set.
+  var hasArtworkURL: Bool {_storage._artworkURL != nil}
+  /// Clears the value of `artworkURL`. Subsequent reads from it will return its default value.
+  mutating func clearArtworkURL() {_uniqueStorage()._artworkURL = nil}
+
   var elapsedTimeTimestamp: Double {
-    get {return _storage._elapsedTimeTimestamp ?? 0}
+    get {_storage._elapsedTimeTimestamp ?? 0}
     set {_uniqueStorage()._elapsedTimeTimestamp = newValue}
   }
   /// Returns true if `elapsedTimeTimestamp` has been explicitly set.
-  var hasElapsedTimeTimestamp: Bool {return _storage._elapsedTimeTimestamp != nil}
+  var hasElapsedTimeTimestamp: Bool {_storage._elapsedTimeTimestamp != nil}
   /// Clears the value of `elapsedTimeTimestamp`. Subsequent reads from it will return its default value.
   mutating func clearElapsedTimeTimestamp() {_uniqueStorage()._elapsedTimeTimestamp = nil}
 
   var artworkIdentifier: String {
-    get {return _storage._artworkIdentifier ?? String()}
+    get {_storage._artworkIdentifier ?? String()}
     set {_uniqueStorage()._artworkIdentifier = newValue}
   }
   /// Returns true if `artworkIdentifier` has been explicitly set.
-  var hasArtworkIdentifier: Bool {return _storage._artworkIdentifier != nil}
+  var hasArtworkIdentifier: Bool {_storage._artworkIdentifier != nil}
   /// Clears the value of `artworkIdentifier`. Subsequent reads from it will return its default value.
   mutating func clearArtworkIdentifier() {_uniqueStorage()._artworkIdentifier = nil}
 
@@ -196,9 +205,9 @@ struct MRP_ContentItemMetadata: @unchecked Sendable {
 
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
-extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "ContentItemMetadata"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{1}isContainer\0\u{1}isPlayable\0\u{1}playbackProgress\0\u{1}albumName\0\u{1}trackArtistName\0\u{1}albumArtistName\0\u{2}\u{6}duration\0\u{1}localizedContentRating\0\u{2}\u{4}artworkAvailable\0\u{2}\u{9}collectionIdentifier\0\u{2}\u{3}artworkMIMEType\0\u{2}\u{4}elapsedTime\0\u{2}\u{4}playbackRate\0\u{2}\u{5}contentIdentifier\0\u{2}\u{1e}elapsedTimeTimestamp\0\u{2}\u{6}artworkIdentifier\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}title\0\u{1}subtitle\0\u{1}isContainer\0\u{1}isPlayable\0\u{1}playbackProgress\0\u{1}albumName\0\u{1}trackArtistName\0\u{1}albumArtistName\0\u{2}\u{6}duration\0\u{1}localizedContentRating\0\u{2}\u{4}artworkAvailable\0\u{2}\u{9}collectionIdentifier\0\u{2}\u{3}artworkMIMEType\0\u{2}\u{4}elapsedTime\0\u{2}\u{4}playbackRate\0\u{2}\u{5}contentIdentifier\0\u{2}\u{1a}artworkURL\0\u{2}\u{4}elapsedTimeTimestamp\0\u{2}\u{6}artworkIdentifier\0")
 
   fileprivate class _StorageClass {
     var _title: String? = nil
@@ -217,6 +226,7 @@ extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._Message
     var _elapsedTime: Double? = nil
     var _playbackRate: Float? = nil
     var _contentIdentifier: String? = nil
+    var _artworkURL: String? = nil
     var _elapsedTimeTimestamp: Double? = nil
     var _artworkIdentifier: String? = nil
 
@@ -245,6 +255,7 @@ extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._Message
       _elapsedTime = source._elapsedTime
       _playbackRate = source._playbackRate
       _contentIdentifier = source._contentIdentifier
+      _artworkURL = source._artworkURL
       _elapsedTimeTimestamp = source._elapsedTimeTimestamp
       _artworkIdentifier = source._artworkIdentifier
     }
@@ -281,6 +292,7 @@ extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._Message
         case 35: try { try decoder.decodeSingularDoubleField(value: &_storage._elapsedTime) }()
         case 39: try { try decoder.decodeSingularFloatField(value: &_storage._playbackRate) }()
         case 44: try { try decoder.decodeSingularStringField(value: &_storage._contentIdentifier) }()
+        case 70: try { try decoder.decodeSingularStringField(value: &_storage._artworkURL) }()
         case 74: try { try decoder.decodeSingularDoubleField(value: &_storage._elapsedTimeTimestamp) }()
         case 80: try { try decoder.decodeSingularStringField(value: &_storage._artworkIdentifier) }()
         default: break
@@ -343,6 +355,9 @@ extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._Message
       try { if let v = _storage._contentIdentifier {
         try visitor.visitSingularStringField(value: v, fieldNumber: 44)
       } }()
+      try { if let v = _storage._artworkURL {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 70)
+      } }()
       try { if let v = _storage._elapsedTimeTimestamp {
         try visitor.visitSingularDoubleField(value: v, fieldNumber: 74)
       } }()
@@ -374,6 +389,7 @@ extension MRP_ContentItemMetadata: SwiftProtobuf.Message, SwiftProtobuf._Message
         if _storage._elapsedTime != rhs_storage._elapsedTime {return false}
         if _storage._playbackRate != rhs_storage._playbackRate {return false}
         if _storage._contentIdentifier != rhs_storage._contentIdentifier {return false}
+        if _storage._artworkURL != rhs_storage._artworkURL {return false}
         if _storage._elapsedTimeTimestamp != rhs_storage._elapsedTimeTimestamp {return false}
         if _storage._artworkIdentifier != rhs_storage._artworkIdentifier {return false}
         return true

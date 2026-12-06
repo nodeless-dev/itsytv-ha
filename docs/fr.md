@@ -10,6 +10,8 @@ ItsyTV est une intégration communautaire qui permet de commander une Apple TV o
 - **Apple TV** utilise Companion pour la télécommande et la veille, et AirPlay 2 pour les informations de lecture. L’intégration expose un lecteur multimédia, une télécommande et un capteur de focus clavier. Les modèles qui exposent uniquement DMAP ou MRP direct sont hors périmètre.
 - **HomePod** utilise AirPlay 2 et expose un lecteur multimédia pour les métadonnées et les commandes de lecture annoncées par l’enceinte. La compatibilité avec le matériel reste à valider.
 
+Les métadonnées AirPlay dépendent de l’appareil source et de son application. ItsyTV affiche le titre, l’artiste, l’album et la pochette lorsqu’ils sont disponibles. La pochette peut être récupérée sur le serveur d’images d’Apple si l’appareil fournit une URL correspondante. Lorsqu’une Apple TV signale des HomePod groupés, leurs noms apparaissent dans l’attribut `audio_outputs`. Chaque HomePod conserve son propre état de lecture.
+
 L’envoi de médias depuis Home Assistant, la lecture aléatoire et la répétition sont hors périmètre.
 
 ## Installation et mise à jour

@@ -10,6 +10,8 @@ ItsyTV is a community integration for local control and playback information on 
 - **Apple TV** uses Companion for remote and power commands and AirPlay 2 for playback information. It exposes a media player, a remote and a keyboard-focus sensor. Apple TV models that expose only DMAP or direct MRP are outside the supported scope.
 - **HomePod** uses AirPlay 2 for playback information and the playback commands reported by the speaker. It exposes a media player. Physical HomePod compatibility is still being verified.
 
+AirPlay metadata varies by sending device and app. ItsyTV displays the title, artist, album and artwork when available. It can retrieve artwork from Apple’s image CDN when the device supplies an Apple artwork URL. Apple TV entities expose `audio_outputs` when the Apple TV reports grouped HomePods. Each HomePod keeps its own playback state.
+
 Media streaming from Home Assistant, shuffle and repeat are outside the integration’s scope.
 
 ## Install or update

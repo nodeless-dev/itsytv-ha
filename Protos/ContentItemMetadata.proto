@@ -19,6 +19,7 @@ message ContentItemMetadata {
     optional double elapsedTime = 35;
     optional float playbackRate = 39;
     optional string contentIdentifier = 44;
+    optional string artworkURL = 70;
     optional double elapsedTimeTimestamp = 74;
     optional string artworkIdentifier = 80;
 }

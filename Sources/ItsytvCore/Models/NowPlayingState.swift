@@ -9,6 +9,7 @@ public struct NowPlayingState {
     public var playbackRate: Float
     public var timestamp: Date
     public var artworkData: Data?
+    public var artworkURL: String?
 
     public init(
         title: String? = nil,
@@ -18,7 +19,8 @@ public struct NowPlayingState {
         elapsedTime: TimeInterval? = nil,
         playbackRate: Float,
         timestamp: Date,
-        artworkData: Data? = nil
+        artworkData: Data? = nil,
+        artworkURL: String? = nil
     ) {
         self.title = title
         self.artist = artist
@@ -28,6 +30,7 @@ public struct NowPlayingState {
         self.playbackRate = playbackRate
         self.timestamp = timestamp
         self.artworkData = artworkData
+        self.artworkURL = artworkURL
     }
 
     public var isPlaying: Bool { playbackRate > 0 }

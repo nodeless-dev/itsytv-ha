@@ -15,12 +15,12 @@ import SwiftProtobuf
 // incompatible with the version of SwiftProtobuf to which you are linking.
 // Please ensure that you are building against the same version of the API
 // that was used to generate this file.
-fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
+fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAPIVersionCheck {
   struct _2: SwiftProtobuf.ProtobufAPIVersion_2 {}
   typealias Version = _2
 }
 
-struct MRP_UpdateContentItemMessage: Sendable {
+nonisolated struct MRP_UpdateContentItemMessage: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
@@ -28,11 +28,11 @@ struct MRP_UpdateContentItemMessage: Sendable {
   var contentItems: [MRP_ContentItem] = []
 
   var playerPath: MRP_PlayerPath {
-    get {return _playerPath ?? MRP_PlayerPath()}
+    get {_playerPath ?? MRP_PlayerPath()}
     set {_playerPath = newValue}
   }
   /// Returns true if `playerPath` has been explicitly set.
-  var hasPlayerPath: Bool {return self._playerPath != nil}
+  var hasPlayerPath: Bool {self._playerPath != nil}
   /// Clears the value of `playerPath`. Subsequent reads from it will return its default value.
   mutating func clearPlayerPath() {self._playerPath = nil}
 
@@ -43,14 +43,69 @@ struct MRP_UpdateContentItemMessage: Sendable {
   fileprivate var _playerPath: MRP_PlayerPath? = nil
 }
 
+// MARK: - Extension support defined in UpdateContentItemMessage.proto.
+
+// MARK: - Extension Properties
+
+// Swift Extensions on the extended Messages to add easy access to the declared
+// extension fields. The names are based on the extension field name from the proto
+// declaration. To avoid naming collisions, the names are prefixed with the name of
+// the scope where the extend directive occurs.
+
+nonisolated extension MRP_ProtocolMessage {
+
+  var MRP_updateContentItemMessage: MRP_UpdateContentItemMessage {
+    get {return getExtensionValue(ext: MRP_Extensions_updateContentItemMessage) ?? MRP_UpdateContentItemMessage()}
+    set {setExtensionValue(ext: MRP_Extensions_updateContentItemMessage, value: newValue)}
+  }
+  /// Returns true if extension `MRP_Extensions_updateContentItemMessage`
+  /// has been explicitly set.
+  var hasMRP_updateContentItemMessage: Bool {
+    return hasExtensionValue(ext: MRP_Extensions_updateContentItemMessage)
+  }
+  /// Clears the value of extension `MRP_Extensions_updateContentItemMessage`.
+  /// Subsequent reads from it will return its default value.
+  mutating func clearMRP_updateContentItemMessage() {
+    clearExtensionValue(ext: MRP_Extensions_updateContentItemMessage)
+  }
+
+}
+
+// MARK: - File's ExtensionMap: MRP_UpdateContentItemMessage_Extensions
+
+/// A `SwiftProtobuf.SimpleExtensionMap` that includes all of the extensions defined by
+/// this .proto file. It can be used any place an `SwiftProtobuf.ExtensionMap` is needed
+/// in parsing, or it can be combined with other `SwiftProtobuf.SimpleExtensionMap`s to create
+/// a larger `SwiftProtobuf.SimpleExtensionMap`.
+nonisolated let MRP_UpdateContentItemMessage_Extensions: SwiftProtobuf.SimpleExtensionMap = [
+  MRP_Extensions_updateContentItemMessage
+]
+
+// Extension Objects - The only reason these might be needed is when manually
+// constructing a `SimpleExtensionMap`, otherwise, use the above _Extension Properties_
+// accessors for the extension fields on the messages directly.
+
+nonisolated let MRP_Extensions_updateContentItemMessage = SwiftProtobuf.MessageExtension<SwiftProtobuf.OptionalMessageExtensionField<MRP_UpdateContentItemMessage>, MRP_ProtocolMessage>(
+  _protobuf_fieldNumber: 60,
+  fieldName: "updateContentItemMessage"
+)
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
-extension MRP_UpdateContentItemMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+nonisolated extension MRP_UpdateContentItemMessage: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   static let protoMessageName: String = "UpdateContentItemMessage"
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{01}contentItems\0\u{01}playerPath\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}contentItems\0\u{1}playerPath\0")
+
+  public var isInitialized: Bool {
+    if let v = self._playerPath, !v.isInitialized {return false}
+    return true
+  }
 
   mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
     while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
       switch fieldNumber {
       case 1: try { try decoder.decodeRepeatedMessageField(value: &self.contentItems) }()
       case 2: try { try decoder.decodeSingularMessageField(value: &self._playerPath) }()
@@ -60,6 +115,10 @@ extension MRP_UpdateContentItemMessage: SwiftProtobuf.Message, SwiftProtobuf._Me
   }
 
   func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if !self.contentItems.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.contentItems, fieldNumber: 1)
     }

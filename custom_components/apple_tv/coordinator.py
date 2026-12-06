@@ -17,6 +17,7 @@ from .migration import NativeEntry, connection_parameters
 
 _LOGGER = logging.getLogger(__name__)
 _DISCONNECTED = {"companion": "disconnected", "mrp": False}
+_STANDBY_GRACE_SECONDS = 300
 
 
 class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -41,6 +42,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._failures = 0
         self._airplay_retry_after = 0.0
         self._closing = False
+        self._standby_until = 0.0
 
     @property
     def connected(self) -> bool:
@@ -63,9 +65,9 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         now = self.hass.loop.time()
         if self._connection_started is None:
             if now < self._reconnect_at:
-                return _DISCONNECTED
+                return self._disconnected_state()
             return await self._connect()
-        state = await self.engine.request("status")
+        state = self._with_reported_power(await self.engine.request("status"))
         if self._is_connected(state):
             if self._connected_since is None:
                 self._connected_since = now
@@ -81,9 +83,9 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 params = connection_parameters(self.native, await async_discover(self.hass))
                 if params and params.get("airPlay"):
                     try:
-                        return await self.engine.request("reopen_airplay", **{
+                        return self._with_reported_power(await self.engine.request("reopen_airplay", **{
                             key: params[key] for key in ("airPlay", "airPlayHost", "airPlayPort")
-                        })
+                        }))
                     except EngineRejected:
                         return state
             return state
@@ -91,18 +93,33 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return state
         await self.engine.close()
         self._delay_retry()
-        return _DISCONNECTED
+        return self._disconnected_state()
+
+    def _with_reported_power(self, state: dict[str, Any]) -> dict[str, Any]:
+        now = self.hass.loop.time()
+        power = state.get("power")
+        if power == "asleep":
+            self._standby_until = now + _STANDBY_GRACE_SECONDS
+        elif power == "awake" or (state.get("playing") or {}).get("playing"):
+            self._standby_until = 0.0
+        elif now < self._standby_until:
+            return {**state, "power": "asleep"}
+        return state
+
+    def _disconnected_state(self) -> dict[str, Any]:
+        return self._with_reported_power(_DISCONNECTED)
 
     async def _connect(self) -> dict[str, Any]:
         services = await async_discover(self.hass)
         params = connection_parameters(self.native, services)
         if params is None:
             self._delay_retry()
-            return _DISCONNECTED
+            return self._disconnected_state()
         await self.engine.start()
         self._connection_started = self.hass.loop.time()
         self._airplay_retry_after = self._connection_started + 30
-        return await self.engine.request("connect_airplay" if self.native.homepod else "connect", **params)
+        state = await self.engine.request("connect_airplay" if self.native.homepod else "connect", **params)
+        return self._with_reported_power(state)
 
     def _delay_retry(self) -> None:
         self._connection_started = self._connected_since = None
@@ -115,6 +132,7 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self.async_request_refresh()
 
     async def async_wake(self) -> None:
+        self._standby_until = 0.0
         await self.async_enable()
         await self.async_remote_command("wakeup")
 
@@ -163,6 +181,8 @@ class AppleTVCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raise HomeAssistantError("Apple TV connection interrupted") from err
 
     async def async_remote_command(self, command: str, hold: bool = False) -> None:
+        if command in {"wakeup", "turn_on"}:
+            self._standby_until = 0.0
         if not self.connected and self.enabled and not self.native.homepod:
             # A command can arrive while a restart or reconnect is still in progress.
             await self._async_wait_for_connection()
